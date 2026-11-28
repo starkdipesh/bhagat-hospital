@@ -1,5 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Heart, Activity, Stethoscope, Radio, ShieldAlert, Sparkles, ArrowRight, Check } from 'lucide-react';
+import { 
+  Heart, 
+  Stethoscope, 
+  Activity, 
+  ShieldCheck, 
+  BedDouble, 
+  Microscope, 
+  Check, 
+  ArrowRight,
+  Clock
+} from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { medicalAudio } from '../hud/AudioSynthesizer';
@@ -10,316 +20,285 @@ interface SpecialtiesGalleryProps {
   onOpenBooking: () => void;
 }
 
+const specialties = [
+  {
+    id: 'general-medicine',
+    num: '01',
+    icon: Stethoscope,
+    title: 'General Medicine & Chronic Care',
+    tag: 'CHIEF CLINICAL PRACTICE',
+    lead: 'Dr. Ramesh Bhagat · Consultant Physician',
+    description: 'Expert diagnostic evaluation and ongoing medical management for hypertension, diabetes mellitus, complex fevers, and multi-system medical conditions.',
+    timing: 'Morning 10:00 AM – 01:30 PM | Evening 05:30 PM – 08:30 PM',
+    capabilities: [
+      'Comprehensive medical assessment & clinical diagnosis',
+      'Acute fever triage & infectious disease management',
+      'Long-term diabetic & hypertensive optimization',
+      'Direct physician consultation & admission coordination'
+    ]
+  },
+  {
+    id: 'cardiology',
+    num: '02',
+    icon: Heart,
+    title: 'Cardiovascular Care & ECG Telemetry',
+    tag: 'HEMODYNAMIC PRECISION',
+    lead: 'Cardiac Triage & Monitoring Unit',
+    description: 'Non-invasive cardiovascular assessment, high-resolution 12-lead ECG diagnostics, and emergency vascular stabilization protocols.',
+    timing: '24/7 Immediate Emergency Triage',
+    capabilities: [
+      'High-precision 12-lead electrocardiography (ECG)',
+      'Continuous cardiac rhythm & arrhythmia monitoring',
+      'Hypertensive crisis management & vascular triage',
+      'Post-coronary stabilization & outpatient recovery'
+    ]
+  },
+  {
+    id: 'minimal-surgery',
+    num: '03',
+    icon: Activity,
+    title: 'Minimal Access & General Surgery',
+    tag: 'SURGICAL STERILITY',
+    lead: 'Department of Surgery',
+    description: 'Modern laparoscopic and emergency surgical interventions conducted within HEPA Class 100 laminar flow operating theaters.',
+    timing: 'Elective & Emergency Surgical Schedule',
+    capabilities: [
+      'Advanced laparoscopic surgical interventions',
+      'Acute abdominal & emergency general surgery',
+      'Laminar flow Class 100 cleanroom environments',
+      'Comprehensive postoperative recovery protocols'
+    ]
+  },
+  {
+    id: 'orthopedics',
+    num: '04',
+    icon: ShieldCheck,
+    title: 'Orthopedics & Polytrauma Care',
+    tag: 'MOBILITY RESTORATION',
+    lead: 'Orthopedic & Trauma Care Team',
+    description: 'Urgent fracture management, acute joint reconstruction, spinal stabilization, and post-injury musculoskeletal rehabilitation.',
+    timing: '24/7 Trauma Receiving Unit',
+    capabilities: [
+      'Emergency fracture reduction & internal fixation',
+      'Joint arthritis therapy & degenerative care',
+      'Acute sports trauma & tendon repair protocols',
+      'Guided orthopedic physiotherapy rehabilitation'
+    ]
+  },
+  {
+    id: 'intensive-icu',
+    num: '05',
+    icon: BedDouble,
+    title: '24/7 Apex Intensive Care Unit (ICU)',
+    tag: 'CRITICAL CARE VIGILANCE',
+    lead: 'Critical Care & Intensivist Collective',
+    description: 'Fully equipped 24-bed high dependency intensive care unit featuring advanced ventilatory support and real-time hemodynamic telemetry.',
+    timing: 'Continuous 24/7/365 Physician & Nursing Coverage',
+    capabilities: [
+      'Multi-para real-time vital telemetry consoles',
+      'Invasive & non-invasive mechanical ventilation',
+      'Dedicated 1:1 specialized critical nursing care',
+      'Immediate bedside emergency resuscitation'
+    ]
+  },
+  {
+    id: 'pathology-lab',
+    num: '06',
+    icon: Microscope,
+    title: 'Clinical Pathology & Diagnostics',
+    tag: 'DIAGNOSTIC RIGOR',
+    lead: 'Automated Diagnostic Laboratory',
+    description: 'State-of-the-art automated biochemistry, hematology, and serological analysis providing high-precision turnaround for clinical decision-making.',
+    timing: '24/7 Rapid Specimen Processing',
+    capabilities: [
+      'Automated hematology & complete blood profiling',
+      'Renal, hepatic & cardiac biomarker assays',
+      'In-house microbiology & rapid infectious panels',
+      'Same-day verified clinical reporting'
+    ]
+  }
+];
+
 export const SpecialtiesGallery: React.FC<SpecialtiesGalleryProps> = ({
   onOpenBooking
 }) => {
   const [activeTab, setActiveTab] = useState<number>(0);
   const sectionRef = useRef<HTMLElement | null>(null);
-  const headingRef = useRef<HTMLHeadingElement | null>(null);
-  const descriptionRef = useRef<HTMLParagraphElement | null>(null);
-  const trackViewportRef = useRef<HTMLDivElement | null>(null);
-  const trackRef = useRef<HTMLDivElement | null>(null);
-  const progressRef = useRef<HTMLDivElement | null>(null);
 
-  const services = [
-    {
-      id: 'echo',
-      icon: Activity,
-      title: '2D Echocardiography & Color Doppler',
-      tag: 'NON-INVASIVE CARDIOLOGY',
-      description: 'High-resolution ultrasonic imaging of heart chambers, valves, ejection fraction, and hemodynamic blood flow directed personally by Dr. Ramesh Bhagat.',
-      metrics: 'Over 15,000+ Echo scans performed',
-      features: [
-        'Valvular heart disease profiling',
-        'Heart pumping function',
-        'Congenital anomaly detection',
-        'Instant clinical report counseling'
-      ]
-    },
-    {
-      id: 'tmt',
-      icon: Heart,
-      title: 'Treadmill Stress Testing',
-      tag: 'ISCHEMIA EVALUATION',
-      description: 'Computerized stress test evaluating heart performance under graduated physical exertion to diagnose silent coronary artery blockage.',
-      metrics: 'Advanced computerized Bruce protocol',
-      features: [
-        'Continuous 12-lead ECG telemetry',
-        'Real-time heart stress analysis',
-        'Exercise capacity & endurance score',
-        'Direct supervision of nursing staff'
-      ]
-    },
-    {
-      id: 'icu',
-      icon: ShieldAlert,
-      title: '24/7 Cardiac Emergency & Acute ICU',
-      tag: 'CRITICAL CARE UNIT',
-      description: 'Fully equipped intensive cardiac monitoring beds for acute myocardial infarction, unstable angina, severe arrhythmia, and acute heart failure stabilization.',
-      metrics: 'Rapid 15-minute emergency triage',
-      features: [
-        'Multi-parameter bedside cardiac monitors',
-        'Biphasic defibrillators & crash carts',
-        'Continuous central oxygen & suction',
-        'Immediate doctor & nursing response'
-      ]
-    },
-    {
-      id: 'holter',
-      icon: Radio,
-      title: 'Portable Heart and Blood Pressure Monitoring',
-      tag: 'AMBULATORY TELEMETRY',
-      description: 'Wearable digital telemetry units for ambulatory recording of heart rhythms and blood pressure fluctuations during normal daily activities and sleep.',
-      metrics: 'Detailed 100,000+ beat analytical report',
-      features: [
-        'Paroxysmal arrhythmia diagnosis',
-        'Nocturnal hypertension mapping',
-        'Syncope (fainting) cause identification',
-        'Comfortable lightweight recorder'
-      ]
-    },
-    {
-      id: 'preventive',
-      icon: Sparkles,
-      title: 'Preventive Cardiology & Diabetic Heart Clinic',
-      tag: 'LIFESTYLE & LONGEVITY',
-      description: 'Holistic clinical management targeting atherosclerosis reversal, diabetic cardiovascular protection, dyslipidemia correction, and arterial longevity.',
-      metrics: 'Comprehensive cardiac wellness packages',
-      features: [
-        'Cardiovascular risk stratification',
-        'Cholesterol and long-term heart risk review',
-        'Dietary & lifestyle restructuring',
-        'Family cardiac screening'
-      ]
-    },
-    {
-      id: 'pathology',
-      icon: Stethoscope,
-      title: 'Diagnostic Pathology & Cardiac Enzymes',
-      tag: 'LABORATORY EXCELLENCE',
-      description: 'On-site testing for heart enzymes, cholesterol, diabetes markers, kidney health, and blood clotting.',
-      metrics: 'Express results for critical markers',
-      features: [
-        'Heart damage markers',
-        'Complete metabolic & lipid panels',
-        'Long-term blood sugar marker',
-        'Barcoded calibrated analyzer precision'
-      ]
-    }
-  ];
+  const emitServicesProgress = (progress: number, active: boolean) => {
+    window.dispatchEvent(new CustomEvent<{ progress: number; active: boolean }>('bhagat:services-progress', {
+      detail: { progress, active },
+    }));
+  };
 
   useEffect(() => {
     const section = sectionRef.current;
-    const heading = headingRef.current;
-    const description = descriptionRef.current;
-    const viewport = trackViewportRef.current;
-    const track = trackRef.current;
-    const progressBar = progressRef.current;
-    if (!section || !heading || !description || !viewport || !track || !progressBar) return;
+    if (!section) return;
 
     const media = gsap.matchMedia();
     const context = gsap.context(() => {
       media.add('(prefers-reduced-motion: no-preference)', () => {
-        gsap.fromTo([heading, description],
-          { y: 22, opacity: 0 },
+        ScrollTrigger.create({
+          trigger: section,
+          start: 'top 75%',
+          end: 'bottom 25%',
+          onUpdate: (self) => {
+            emitServicesProgress(self.progress, true);
+          },
+          onLeave: () => emitServicesProgress(1, false),
+          onLeaveBack: () => emitServicesProgress(0, false),
+        });
+
+        // Stagger cards entrance
+        gsap.fromTo('.specialty-grid-card',
+          { y: 35, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.8,
-            stagger: 0.1,
+            duration: 0.7,
+            stagger: 0.08,
             ease: 'power2.out',
-            scrollTrigger: { trigger: heading, start: 'top 88%', once: true },
-          },
+            scrollTrigger: {
+              trigger: section,
+              start: 'top 70%',
+              once: true,
+            }
+          }
         );
-      });
-
-      media.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
-        const cards = gsap.utils.toArray<HTMLElement>('.service-card', track);
-        const copy = cards.flatMap((card) =>
-          Array.from(card.querySelectorAll<HTMLElement>('.service-card-title, .service-card-description')),
-        );
-        gsap.set(copy, { y: 18, opacity: 0.85 });
-
-        const timeline = gsap.timeline({
-          scrollTrigger: {
-            trigger: section,
-            start: 'top top',
-            end: () => `+=${Math.max(1, track.scrollWidth - viewport.clientWidth)}`,
-            pin: true,
-            pinSpacing: true,
-            scrub: 1,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-            onUpdate: (self) => {
-              progressBar.parentElement?.setAttribute('aria-valuenow', String(Math.round(self.progress * 100)));
-              window.dispatchEvent(new CustomEvent<{ progress: number; active: boolean }>(
-                'bhagat:services-progress',
-                { detail: { progress: self.progress, active: self.isActive } },
-              ));
-            },
-            onToggle: (self) => {
-              window.dispatchEvent(new CustomEvent<{ progress: number; active: boolean }>(
-                'bhagat:services-progress',
-                { detail: { progress: self.progress, active: self.isActive } },
-              ));
-            },
-          },
-        });
-
-        timeline
-          .to(track, {
-            x: () => -(track.scrollWidth - viewport.clientWidth),
-            ease: 'none',
-            duration: 1,
-          }, 0)
-          .fromTo(progressBar,
-            { scaleX: 0 },
-            { scaleX: 1, ease: 'none', duration: 1 },
-            0,
-          );
-
-        const revealStart = 0.04;
-        const revealRange = 0.78;
-        cards.forEach((card, index) => {
-          const title = card.querySelector<HTMLElement>('.service-card-title');
-          const cardDescription = card.querySelector<HTMLElement>('.service-card-description');
-          if (!title || !cardDescription) return;
-
-          const position = revealStart + (index / Math.max(cards.length - 1, 1)) * revealRange;
-          timeline.to(title, { y: 0, opacity: 1, duration: 0.08, ease: 'none' }, position);
-          timeline.to(cardDescription, { y: 0, opacity: 1, duration: 0.1, ease: 'none' }, position + 0.025);
-        });
-
-        return () => {
-          window.dispatchEvent(new CustomEvent<{ progress: number; active: boolean }>(
-            'bhagat:services-progress',
-            { detail: { progress: 0, active: false } },
-          ));
-          progressBar.parentElement?.setAttribute('aria-valuenow', '0');
-        };
       });
     }, section);
 
     return () => {
       media.revert();
       context.revert();
+      emitServicesProgress(0, false);
     };
   }, []);
 
-  const selectService = (index: number) => {
-    medicalAudio.playClick();
-    setActiveTab(index);
-  };
-
   return (
-    <section ref={sectionRef} id="services" className="services-section relative py-28 px-4 md:px-8 max-w-7xl mx-auto z-10">
-      <div className="services-content space-y-16">
-        {/* Section header */}
-        <div className="services-heading flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-hospital-cyan/20 pb-8">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-mono-hud text-hospital-cyan uppercase tracking-widest mb-3">
-              <span className="w-2 h-2 rounded-full bg-hospital-cyan" />
-              <span>04 // CLINICAL SPECIALTIES & DIAGNOSTICS</span>
-            </div>
-            <h2 ref={headingRef} className="text-3xl sm:text-5xl font-display font-extrabold text-white tracking-tight">
-              ADVANCED CARDIOLOGY SERVICES
-            </h2>
-            <p ref={descriptionRef} className="text-hospital-light/80 text-base sm:text-lg font-light mt-2 max-w-2xl">
-              Precision non-invasive diagnostic modalities and acute cardiac stabilization right here in Bhuj.
-            </p>
+    <section 
+      ref={sectionRef} 
+      id="services" 
+      className="relative py-32 px-4 md:px-8 max-w-7xl mx-auto z-10"
+    >
+      {/* Chapter header (Igloo style) */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-white/10 pb-8 mb-16">
+        <div>
+          <div className="flex items-center gap-2 text-[11px] font-mono-hud text-hospital-brand uppercase tracking-[0.2em] mb-4">
+            <span className="w-2 h-2 rounded-full bg-hospital-brand" />
+            <span>03 // CENTERS OF EXCELLENCE · THE CLINICAL ECOSYSTEM</span>
           </div>
-
-          <button
-            onClick={() => {
-              medicalAudio.playClick();
-              onOpenBooking();
-            }}
-            data-cursor="TESTS"
-            className="self-start md:self-auto px-4 py-2.5 rounded-xl bg-hospital-surfaceElevated border border-hospital-cyan/30 text-hospital-cyan font-mono-hud text-xs tracking-wider flex items-center gap-2 hover:bg-hospital-cyan/15 transition-colors"
-          >
-            <span>BOOK A DIAGNOSTIC SCAN</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
+          <h2 className="text-4xl sm:text-6xl font-display font-bold text-white tracking-tight leading-[0.98]">
+            COMPREHENSIVE MEDICAL DISCIPLINES.
+          </h2>
+          <p className="text-neutral-400 text-base sm:text-lg font-light mt-4 max-w-3xl leading-relaxed">
+            Multi-specialty clinical departments operating under synchronized diagnostic protocols and dedicated senior physician oversight.
+          </p>
         </div>
 
-        <div className="services-rail">
-          <div ref={trackViewportRef} className="services-viewport">
-            <div ref={trackRef} className="services-track">
-              {services.map((service, index) => {
-            const Icon = service.icon;
-            const isSelected = activeTab === index;
+        <button
+          onClick={() => {
+            medicalAudio.playClick();
+            onOpenBooking();
+          }}
+          onMouseEnter={() => medicalAudio.playHover()}
+          data-cursor="CONSULT"
+          className="hidden md:flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/5 border border-white/15 text-white font-mono-hud text-xs tracking-widest hover:border-hospital-brand hover:bg-white/10 transition-all shrink-0 backdrop-blur-md"
+        >
+          <span>REQUEST CLINICAL APPOINTMENT</span>
+          <ArrowRight className="w-3.5 h-3.5 text-hospital-brand" />
+        </button>
+      </div>
 
-            return (
-              <div
-                key={service.id}
-                role="button"
-                tabIndex={0}
-                aria-pressed={isSelected}
-                onClick={() => selectService(index)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault();
-                    selectService(index);
-                  }
-                }}
-                onMouseEnter={() => medicalAudio.playHover()}
-                data-cursor="EXPLORE"
-                className={`service-card glass-panel p-6 rounded-3xl border transition-all duration-300 flex flex-col justify-between cursor-pointer group ${
-                  isSelected
-                    ? 'border-hospital-cyan bg-hospital-surfaceElevated/95 shadow-glow-cyan'
-                    : 'border-hospital-cyan/20 hover:border-hospital-cyan/40 hover:-translate-y-1'
-                }`}
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="w-12 h-12 rounded-2xl bg-hospital-surface border border-hospital-cyan/30 flex items-center justify-center text-hospital-cyan group-hover:scale-110 transition-transform shadow-glow-cyan-sm">
-                      <Icon className="w-6 h-6" />
-                    </div>
-                    <span className="text-[10px] font-mono-hud text-hospital-cyan tracking-wider px-2.5 py-1 rounded-full bg-hospital-cyan/10 border border-hospital-cyan/25">
-                      {service.tag}
+      {/* Grid of Specialty Cards (Dark Frosted Glass, Igloo Refined Aesthetics) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {specialties.map((spec, index) => {
+          const Icon = spec.icon;
+          const isSelected = activeTab === index;
+
+          return (
+            <div
+              key={spec.id}
+              onClick={() => {
+                medicalAudio.playClick();
+                setActiveTab(index);
+              }}
+              onMouseEnter={() => {
+                medicalAudio.playHover();
+                setActiveTab(index);
+              }}
+              data-cursor="INSPECT"
+              className={`specialty-grid-card glass-panel p-6 rounded-3xl border transition-all duration-300 flex flex-col justify-between cursor-pointer group ${
+                isSelected 
+                  ? 'border-hospital-brand/60 bg-white/[0.06] shadow-[0_0_35px_-5px_rgba(56,189,248,0.25)]' 
+                  : 'border-white/10 hover:border-white/25 hover:bg-white/[0.04]'
+              }`}
+            >
+              <div>
+                {/* Top Card Bar */}
+                <div className="flex items-center justify-between mb-6">
+                  <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-hospital-brand group-hover:bg-hospital-brand/20 group-hover:border-hospital-brand/40 transition-colors">
+                    <Icon className="w-6 h-6" />
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] font-mono-hud text-hospital-brand tracking-widest px-2.5 py-1 rounded-full bg-hospital-brand/10 border border-hospital-brand/25">
+                      {spec.tag}
+                    </span>
+                    <span className="text-xs font-mono-hud text-neutral-500">
+                      {spec.num}
                     </span>
                   </div>
-
-                  <h3 className="service-card-title text-lg font-display font-bold text-white mb-2 group-hover:text-hospital-cyan transition-colors">
-                    {service.title}
-                  </h3>
-
-                  <p className="service-card-description text-xs text-hospital-muted leading-relaxed mb-4">
-                    {service.description}
-                  </p>
-
-                  <div className="space-y-1.5 pt-3 border-t border-hospital-cyan/15">
-                    {service.features.map((feat, fIdx) => (
-                      <div key={fIdx} className="flex items-center gap-2 text-[11px] text-hospital-light/85 font-mono-hud">
-                        <Check className="w-3 h-3 text-hospital-teal shrink-0" />
-                        <span>{feat}</span>
-                      </div>
-                    ))}
-                  </div>
                 </div>
 
-                <div className="mt-6 pt-4 border-t border-hospital-cyan/10 flex items-center justify-between text-[11px] font-mono-hud">
-                  <span className="text-hospital-muted">{service.metrics}</span>
-                  <span className="text-hospital-cyan flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                    SCHEDULE <ArrowRight className="w-3 h-3" />
-                  </span>
+                {/* Title */}
+                <h3 className="text-2xl font-display font-bold text-white mb-2 group-hover:text-hospital-brand transition-colors">
+                  {spec.title}
+                </h3>
+
+                {/* Lead Doctor / Department */}
+                <div className="text-xs font-mono-hud text-neutral-400 mb-4 flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-hospital-brand/60" />
+                  <span>{spec.lead}</span>
                 </div>
+
+                {/* Description */}
+                <p className="text-sm text-neutral-300 font-light leading-relaxed mb-6">
+                  {spec.description}
+                </p>
+
+                {/* Capabilities list */}
+                <ul className="space-y-2 mb-6 border-t border-white/5 pt-4">
+                  {spec.capabilities.map((cap, i) => (
+                    <li key={i} className="flex items-start gap-2 text-xs text-neutral-400 font-light">
+                      <Check className="w-3.5 h-3.5 text-hospital-brand shrink-0 mt-0.5" />
+                      <span>{cap}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-            );
-              })}
+
+              {/* Card Footer / Action */}
+              <div className="border-t border-white/10 pt-4 flex items-center justify-between">
+                <span className="text-[10px] font-mono-hud text-neutral-400 flex items-center gap-1">
+                  <Clock className="w-3 h-3 text-hospital-brand" />
+                  <span>{spec.timing}</span>
+                </span>
+
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    medicalAudio.playClick();
+                    onOpenBooking();
+                  }}
+                  className="p-2 rounded-full bg-white/5 hover:bg-hospital-brand hover:text-black text-white transition-colors"
+                  title="Book consultation"
+                >
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
             </div>
-          </div>
-          <div
-            className="services-progress-track"
-            role="progressbar"
-            aria-label="Service cards scroll progress"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={0}
-          >
-            <div ref={progressRef} className="services-progress-fill" />
-          </div>
-        </div>
+          );
+        })}
       </div>
     </section>
   );

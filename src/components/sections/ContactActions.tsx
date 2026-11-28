@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertTriangle, Calendar, MessageCircle, Phone } from 'lucide-react';
+import { Calendar, MessageCircle, Phone } from 'lucide-react';
 
 interface ContactActionsProps {
   onOpenBooking: () => void;
@@ -7,9 +7,9 @@ interface ContactActionsProps {
 
 export const ContactActions: React.FC<ContactActionsProps> = ({ onOpenBooking }) => (
   <>
-    <a className="emergency-float" href="tel:+917069232432" aria-label="Call hospital emergency contact, available 24 hours">
-      <AlertTriangle aria-hidden="true" />
-      <span>Emergency 24/7</span>
+    <a className="emergency-float" href="tel:+917069232432" aria-label="Call Bhagat Hospital">
+      <Phone aria-hidden="true" />
+      <span>Call Hospital</span>
     </a>
     <nav className="mobile-contact-bar" aria-label="Quick contact actions">
       <a href="tel:+917069232432">

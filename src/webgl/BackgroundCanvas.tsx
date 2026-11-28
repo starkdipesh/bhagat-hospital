@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { VisualizerControls } from './CardiacVisualizer';
+import { subscribeScroll } from '../animation/scrollFoundation';
 
 let webGLSupported: boolean | null = null;
 
@@ -22,8 +23,7 @@ function shouldRenderScene(): boolean {
   const lowMemory = typeof deviceMemory === 'number' && deviceMemory <= 2;
   const fewCores = navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 2;
 
-  return window.matchMedia('(min-width: 768px) and (pointer: fine)').matches
-    && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  return !window.matchMedia('(prefers-reduced-motion: reduce)').matches
     && !lowMemory
     && !fewCores
     && supportsWebGL();
@@ -51,6 +51,8 @@ export const BackgroundCanvas: React.FC = () => {
     let currentServicesProgress = 0;
     let currentServicesActive = false;
     let currentFacilityProgress = 0;
+    let currentScrollProgress = 0;
+    let currentScrollVelocity = 0;
     let observer: IntersectionObserver | null = null;
 
     const updateVisibility = () => {
@@ -118,6 +120,7 @@ export const BackgroundCanvas: React.FC = () => {
         visualizerRef.current.setCareProgress(currentCareProgress);
         visualizerRef.current.setServicesProgress(currentServicesProgress, currentServicesActive);
         visualizerRef.current.setFacilityProgress(currentFacilityProgress);
+        visualizerRef.current.setScrollState?.(currentScrollProgress, currentScrollVelocity);
         document.addEventListener('visibilitychange', handleVisibilityChange);
         if ('IntersectionObserver' in window && containerRef.current) {
           observer = new IntersectionObserver(([entry]) => {
@@ -156,26 +159,33 @@ export const BackgroundCanvas: React.FC = () => {
       }
     };
 
-    const desktopQuery = window.matchMedia('(min-width: 768px) and (pointer: fine)');
+    const mobileQuery = window.matchMedia('(max-width: 767px)');
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     window.addEventListener('bhagat:hero-progress', handleHeroProgress);
     window.addEventListener('bhagat:care-progress', handleCareProgress);
     window.addEventListener('bhagat:services-progress', handleServicesProgress);
     window.addEventListener('bhagat:facility-progress', handleFacilityProgress);
-    desktopQuery.addEventListener('change', handleCapabilityChange);
+    mobileQuery.addEventListener('change', handleCapabilityChange);
     motionQuery.addEventListener('change', handleCapabilityChange);
     window.addEventListener('resize', handleCapabilityChange, { passive: true });
+
+    const unsubscribeScroll = subscribeScroll((snapshot) => {
+      currentScrollProgress = snapshot.progress;
+      currentScrollVelocity = snapshot.velocity;
+      visualizerRef.current?.setScrollState?.(snapshot.progress, snapshot.velocity);
+    });
 
     scheduleSceneLoad();
 
     return () => {
       cancelled = true;
+      unsubscribeScroll();
       stopScene();
       window.removeEventListener('bhagat:hero-progress', handleHeroProgress);
       window.removeEventListener('bhagat:care-progress', handleCareProgress);
       window.removeEventListener('bhagat:services-progress', handleServicesProgress);
       window.removeEventListener('bhagat:facility-progress', handleFacilityProgress);
-      desktopQuery.removeEventListener('change', handleCapabilityChange);
+      mobileQuery.removeEventListener('change', handleCapabilityChange);
       motionQuery.removeEventListener('change', handleCapabilityChange);
       window.removeEventListener('resize', handleCapabilityChange);
     };

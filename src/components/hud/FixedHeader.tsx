@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Activity, Phone, Volume2, VolumeX, Calendar, ShieldCheck, Menu, X } from 'lucide-react';
+import { Activity, Phone, VolumeX, Calendar, Menu, X } from 'lucide-react';
 import { medicalAudio } from './AudioSynthesizer';
 
 interface FixedHeaderProps {
@@ -12,12 +12,13 @@ export const FixedHeader: React.FC<FixedHeaderProps> = ({ onOpenBooking, onNavig
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const navigationItems = [
-    { id: 'doctor', label: 'Our Cardiologist' },
-    { id: 'nursing', label: 'Nursing Care' },
-    { id: 'services', label: 'Services' },
-    { id: 'tour', label: 'Our Facility' },
-    { id: 'stats', label: 'Patient Reviews' },
-    { id: 'location', label: 'Visit Us' }
+    { id: 'hero', num: '01', label: 'MANIFESTO' },
+    { id: 'services', num: '02', label: 'CENTERS' },
+    { id: 'doctor', num: '03', label: 'PHYSICIAN' },
+    { id: 'nursing', num: '04', label: 'INPATIENT' },
+    { id: 'tour', num: '05', label: 'FACILITY' },
+    { id: 'stats', num: '06', label: 'OUTCOMES' },
+    { id: 'location', num: '07', label: 'TERMINAL' }
   ];
 
   const toggleSound = () => {
@@ -27,44 +28,44 @@ export const FixedHeader: React.FC<FixedHeaderProps> = ({ onOpenBooking, onNavig
 
   return (
     <header
-      className="fixed top-0 left-0 right-0 z-40 px-4 md:px-8 py-3 transition-all duration-300"
+      className="fixed top-0 left-0 right-0 z-40 px-4 md:px-8 py-4 transition-all duration-300 pointer-events-none"
       onKeyDown={(event) => {
         if (event.key === 'Escape') setIsMobileMenuOpen(false);
       }}
     >
-      <div className="max-w-7xl mx-auto flex items-center justify-between glass-panel rounded-2xl px-4 md:px-6 py-3 border border-hospital-border shadow-md">
-        {/* Brand & Doctor Credentials */}
+      <div className="max-w-7xl mx-auto flex items-center justify-between glass-panel rounded-full px-5 py-3 border border-white/10 shadow-2xl pointer-events-auto">
+        {/* Brand & Telemetry Status */}
         <button
           type="button"
-          className="header-brand flex items-center gap-3 cursor-pointer group"
+          className="header-brand flex items-center gap-3 cursor-pointer group text-left"
           onClick={() => {
             medicalAudio.playClick();
             onNavigate('hero');
           }}
-          data-cursor="HOME"
+          data-cursor="BHAGAT"
         >
-          <span className="relative w-10 h-10 rounded-xl bg-hospital-surfaceElevated border border-hospital-cyan/40 flex items-center justify-center overflow-hidden shadow-glow-cyan-sm">
-            <Activity className="w-5 h-5 text-hospital-cyan animate-pulse" aria-hidden="true" />
-            <span className="absolute inset-0 bg-hospital-cyan/10 group-hover:bg-hospital-cyan/25 transition-colors" />
+          <span className="relative w-8 h-8 rounded-full bg-hospital-brand/10 border border-hospital-brand/40 flex items-center justify-center overflow-hidden">
+            <Activity className="w-4 h-4 text-hospital-brand animate-pulse" aria-hidden="true" />
+            <span className="absolute inset-0 bg-hospital-brand/20 group-hover:bg-hospital-brand/40 transition-colors" />
           </span>
 
-          <span className="header-brand-copy">
+          <span className="flex flex-col">
             <span className="flex items-center gap-2">
-              <span className="font-display font-extrabold text-base md:text-lg tracking-wider text-white">
-                BHAGAT HOSPITAL
+              <span className="font-display font-bold text-sm tracking-[0.2em] text-white">
+                BHAGAT
               </span>
-              <span className="hidden sm:inline-flex items-center gap-1 text-sm px-2 py-1 rounded-full bg-hospital-cyan/10 text-hospital-cyan border border-hospital-cyan/30">
-                <ShieldCheck className="w-4 h-4" aria-hidden="true" /> Bhuj, Gujarat
+              <span className="text-[10px] font-mono-hud text-hospital-brand tracking-widest px-1.5 py-0.5 rounded-full border border-hospital-brand/30 bg-hospital-brand/5">
+                APEX CARE
               </span>
             </span>
-            <span className="block text-sm text-hospital-muted">
-              Dr. Ramesh Bhagat <span className="text-hospital-cyan">• Cardiologist</span>
+            <span className="text-[10px] font-mono-hud text-neutral-400 tracking-wider">
+              DR. RAMESH BHAGAT // BHUJ
             </span>
           </span>
         </button>
 
-        {/* Center Navigation - Desktop */}
-        <nav className="hidden lg:flex items-center gap-6 font-mono-hud text-xs tracking-wider text-hospital-muted">
+        {/* Center Navigation - Desktop (Igloo-style monospace bracketed items) */}
+        <nav className="hidden lg:flex items-center gap-5 font-mono-hud text-[11px] tracking-[0.16em] text-neutral-400">
           {navigationItems.map((item) => (
             <button
               key={item.id}
@@ -73,11 +74,12 @@ export const FixedHeader: React.FC<FixedHeaderProps> = ({ onOpenBooking, onNavig
                 onNavigate(item.id);
               }}
               onMouseEnter={() => medicalAudio.playHover()}
-              data-cursor="GOTO"
-              className="hover:text-hospital-cyan transition-colors relative py-1 group"
+              data-cursor={item.label}
+              className="hover:text-white transition-colors relative py-1 group flex items-center gap-1.5"
             >
-              {item.label}
-              <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-hospital-cyan transition-all duration-300 group-hover:w-full" />
+              <span className="text-hospital-brand/70 text-[9px]">{item.num}</span>
+              <span>{item.label}</span>
+              <span className="absolute bottom-0 left-0 w-0 h-[1.5px] bg-hospital-brand transition-all duration-300 group-hover:w-full" />
             </button>
           ))}
         </nav>
@@ -86,49 +88,57 @@ export const FixedHeader: React.FC<FixedHeaderProps> = ({ onOpenBooking, onNavig
         <div className="flex items-center gap-3">
           <button
             type="button"
-            className="mobile-menu-toggle lg:hidden"
+            className="mobile-menu-toggle lg:hidden p-2 rounded-full border border-white/10 text-white bg-white/5"
             aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={isMobileMenuOpen}
             aria-controls="mobile-primary-navigation"
             onClick={() => setIsMobileMenuOpen((open) => !open)}
           >
-            {isMobileMenuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+            {isMobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
 
-          {/* Emergency 24/7 Hotline Badge */}
+          {/* Emergency Hotline Beacon */}
           <a
             href="tel:+917069232432"
             onClick={() => medicalAudio.playClick()}
             onMouseEnter={() => medicalAudio.playHover()}
             data-cursor="EMERGENCY"
-            className="header-emergency flex items-center gap-2 px-3 py-1.5 rounded-xl bg-hospital-emergency/15 border border-hospital-emergency/40 text-hospital-emergency hover:bg-hospital-emergency/25 transition-all text-xs font-mono-hud font-bold shadow-glow-coral group"
+            className="header-emergency flex items-center gap-2 px-3 py-1.5 rounded-full bg-rose-500/10 border border-rose-500/30 text-rose-400 hover:bg-rose-500/20 transition-all text-[11px] font-mono-hud tracking-widest group shadow-[0_0_15px_-3px_rgba(244,63,94,0.3)]"
           >
             <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-hospital-emergency opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-hospital-emergency"></span>
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-500 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-rose-500"></span>
             </span>
-            <Phone className="w-3.5 h-3.5 group-hover:rotate-12 transition-transform" />
+            <Phone className="w-3 h-3 group-hover:rotate-12 transition-transform" />
             <span className="hidden md:inline">+91 70692 32432</span>
           </a>
 
-          {/* Audio Synthesizer Toggle */}
+          {/* Audio Synthesizer Equalizer Toggle */}
           <button
             onClick={toggleSound}
             data-cursor={isMuted ? 'UNMUTE' : 'MUTE'}
             aria-label="Toggle Heartbeat Sound"
-            className="header-audio-toggle p-2 rounded-xl bg-hospital-surface border border-hospital-cyan/25 text-hospital-cyan hover:border-hospital-cyan transition-colors"
-            title="Toggle Ambient Cardiac Sound"
+            className="header-audio-toggle flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-neutral-300 hover:border-hospital-brand/60 hover:text-white transition-all text-[10px] font-mono-hud tracking-widest"
+            title="Toggle Ambient Medical Sound"
           >
             {isMuted ? (
-              <VolumeX className="w-4 h-4 text-hospital-muted" />
+              <>
+                <VolumeX className="w-3.5 h-3.5 text-neutral-500" />
+                <span className="hidden sm:inline text-neutral-500">AUDIO OFF</span>
+              </>
             ) : (
-              <div className="relative">
-                <Volume2 className="w-4 h-4 text-hospital-cyan animate-pulse" />
-              </div>
+              <>
+                <div className="flex items-end gap-[2px] h-3">
+                  <span className="w-[2px] h-3 bg-hospital-brand animate-pulse" />
+                  <span className="w-[2px] h-1.5 bg-hospital-brand animate-pulse" style={{ animationDelay: '150ms' }} />
+                  <span className="w-[2px] h-2.5 bg-hospital-brand animate-pulse" style={{ animationDelay: '300ms' }} />
+                </div>
+                <span className="hidden sm:inline text-hospital-brand font-bold">AUDIO ON</span>
+              </>
             )}
           </button>
 
-          {/* Book Appointment CTA */}
+          {/* Book Appointment CTA Pill */}
           <button
             onClick={() => {
               medicalAudio.playClick();
@@ -136,16 +146,18 @@ export const FixedHeader: React.FC<FixedHeaderProps> = ({ onOpenBooking, onNavig
             }}
             onMouseEnter={() => medicalAudio.playHover()}
             data-cursor="APPOINTMENT"
-            className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-hospital-cyan to-hospital-teal text-hospital-bg font-mono-hud text-xs font-bold tracking-wider hover:opacity-95 transition-opacity shadow-glow-cyan"
+            className="hidden sm:flex items-center gap-2 px-4 py-1.5 rounded-full bg-white text-black font-mono-hud text-[11px] font-bold tracking-widest hover:bg-hospital-brand hover:text-black transition-all shadow-[0_0_20px_rgba(255,255,255,0.2)] hover:shadow-[0_0_25px_rgba(56,189,248,0.5)]"
           >
-            <Calendar className="w-3.5 h-3.5" />
+            <Calendar className="w-3 h-3" />
             <span>BOOK CONSULT</span>
           </button>
         </div>
       </div>
+
+      {/* Mobile Menu Dropdown */}
       <nav
         id="mobile-primary-navigation"
-        className="mobile-primary-navigation lg:hidden"
+        className="mobile-primary-navigation lg:hidden mt-2 p-3 glass-panel rounded-2xl border border-white/10 flex flex-col gap-1 pointer-events-auto"
         aria-label="Primary"
         hidden={!isMobileMenuOpen}
       >
@@ -153,13 +165,15 @@ export const FixedHeader: React.FC<FixedHeaderProps> = ({ onOpenBooking, onNavig
           <button
             key={item.id}
             type="button"
+            className="px-3 py-2 text-left font-mono-hud text-xs tracking-widest text-neutral-300 hover:text-white hover:bg-white/5 rounded-lg flex items-center justify-between"
             onClick={() => {
               medicalAudio.playClick();
               setIsMobileMenuOpen(false);
               onNavigate(item.id);
             }}
           >
-            {item.label}
+            <span>{item.label}</span>
+            <span className="text-hospital-brand text-[10px]">{item.num}</span>
           </button>
         ))}
       </nav>

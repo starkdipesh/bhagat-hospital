@@ -44,7 +44,7 @@ const hospitalStructuredData = {
     postalCode: '370001',
     addressCountry: 'IN',
   },
-  medicalSpecialty: 'Cardiovascular',
+  medicalSpecialty: 'PrimaryCare',
   employee: { '@id': `${SITE_URL}/#physician` },
 };
 
@@ -53,7 +53,7 @@ const physicianStructuredData = {
   '@type': 'Physician',
   '@id': `${SITE_URL}/#physician`,
   name: 'Dr. Ramesh Bhagat',
-  medicalSpecialty: 'Cardiovascular',
+  medicalSpecialty: 'PrimaryCare',
   worksFor: { '@id': SITE_URL },
 };
 

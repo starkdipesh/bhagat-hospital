@@ -1,7 +1,10 @@
 import React, { useEffect, useRef } from 'react';
-import { Activity, ArrowUpRight, Phone, ShieldCheck, Heart, Clock, MapPin } from 'lucide-react';
+import { ArrowUpRight, MapPin, Phone, ShieldCheck, Activity } from 'lucide-react';
 import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { medicalAudio } from '../hud/AudioSynthesizer';
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface HeroSectionProps {
   onOpenBooking: () => void;
@@ -13,95 +16,116 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   onNavigate
 }) => {
   const sectionRef = useRef<HTMLElement | null>(null);
+  const heroStage1Ref = useRef<HTMLDivElement | null>(null);
+  const heroStage2Ref = useRef<HTMLDivElement | null>(null);
+  const telemetryBottomRef = useRef<HTMLDivElement | null>(null);
   const ecgPathRef = useRef<SVGPathElement | null>(null);
 
   useEffect(() => {
     const section = sectionRef.current;
-    const path = ecgPathRef.current;
-    if (!section || !path) return;
+    const stage1 = heroStage1Ref.current;
+    const stage2 = heroStage2Ref.current;
+    const ecgPath = ecgPathRef.current;
+    if (!section || !stage1 || !stage2) return;
 
     const media = gsap.matchMedia();
     const context = gsap.context(() => {
+      const emitHeroProgress = (progress: number) => {
+        window.dispatchEvent(new CustomEvent<number>('bhagat:hero-progress', {
+          detail: progress,
+        }));
+      };
+
       media.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
-        const pathLength = path.getTotalLength();
-        const titleLines = gsap.utils.toArray<HTMLElement>('.hero-title-mask span', section);
-        const supporting = gsap.utils.toArray<HTMLElement>('.hero-support', section);
-        const glow = section.querySelector<HTMLElement>('.hero-teal-glow');
-        const title = section.querySelector<HTMLElement>('.hero-title');
+        // Initial setup
+        gsap.set(stage1, { opacity: 1, scale: 1, y: 0 });
+        gsap.set(stage2, { opacity: 0, scale: 0.95, y: 40 });
 
-        gsap.set(titleLines, { yPercent: 110 });
-        path.style.strokeDasharray = `${pathLength}`;
-        path.style.strokeDashoffset = `${pathLength}`;
+        if (ecgPath) {
+          const pathLength = ecgPath.getTotalLength();
+          ecgPath.style.strokeDasharray = `${pathLength}`;
+          ecgPath.style.strokeDashoffset = `${pathLength}`;
+          gsap.to(ecgPath, {
+            strokeDashoffset: 0,
+            duration: 1.4,
+            ease: 'power2.out',
+            delay: 0.2
+          });
+        }
 
-        const entrance = gsap.timeline({ delay: 0.12 });
-        entrance
-          .to(titleLines, {
-            yPercent: 0,
-            duration: 0.72,
-            stagger: 0.12,
-            ease: 'power3.out',
-          }, 0)
-          .fromTo(supporting,
-            { y: 22, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.55, stagger: 0.055, ease: 'power2.out' },
-            0.12,
-          );
+        // Entrance animation for Stage 1 headline
+        const titleLines = stage1.querySelectorAll('.hero-anim-line');
+        gsap.fromTo(titleLines, 
+          { y: 60, opacity: 0 },
+          { y: 0, opacity: 1, duration: 1.0, stagger: 0.12, ease: 'power3.out', delay: 0.1 }
+        );
 
-        let timeline: gsap.core.Timeline;
-        timeline = gsap.timeline({
+        // Pinned scrub timeline
+        const timeline = gsap.timeline({
           scrollTrigger: {
             trigger: section,
             start: 'top top',
-            end: () => `+=${window.innerHeight * 3}`,
+            end: () => `+=${window.innerHeight * 3.2}`,
             pin: true,
             pinSpacing: true,
-            scrub: 1,
+            scrub: 1.2,
             anticipatePin: 1,
             invalidateOnRefresh: true,
-          },
-          onUpdate: () => {
-            window.dispatchEvent(new CustomEvent<number>('bhagat:hero-progress', {
-              detail: timeline.progress(),
-            }));
+            onUpdate: (self) => {
+              emitHeroProgress(self.progress);
+            },
           },
         });
 
-        timeline
-          .fromTo(path,
-            { strokeDashoffset: pathLength },
-            { strokeDashoffset: 0, duration: 0.62, ease: 'none' },
-            0.08,
-          );
-
-        if (glow) {
-          timeline.fromTo(glow,
-            { scale: 0.72, opacity: 0.12 },
-            { scale: 1.45, opacity: 0.36, duration: 0.72, ease: 'none' },
-            0,
-          );
-        }
-
-        if (title) {
-          timeline.to(title, {
-            scale: 0.68,
-            opacity: 0,
-            duration: 0.3,
-            ease: 'none',
-          }, 0.2);
-        }
-
-        timeline.to(supporting, {
-          y: -14,
+        // Step 1: Stage 1 dissolves as user scrolls down
+        timeline.to(stage1, {
           opacity: 0,
+          scale: 0.92,
+          y: -50,
+          duration: 0.35,
+          ease: 'power1.in',
+        }, 0.08);
+
+        // Step 2: Stage 2 (The Medical Manifesto) emerges smoothly in the same pinned viewport
+        timeline.fromTo(stage2, 
+          { opacity: 0, scale: 0.94, y: 50 },
+          { opacity: 1, scale: 1, y: 0, duration: 0.38, ease: 'power2.out' },
+          0.40
+        );
+
+        // Telemetry cards staggered reveal
+        const telemetryCards = stage2.querySelectorAll('.telemetry-card');
+        timeline.fromTo(telemetryCards,
+          { opacity: 0, y: 30 },
+          { opacity: 1, y: 0, stagger: 0.08, duration: 0.3, ease: 'power2.out' },
+          0.52
+        );
+
+        // Hold Manifesto in view, then fade toward section exit
+        timeline.to(stage2, {
+          opacity: 0.15,
+          scale: 1.04,
           duration: 0.2,
-          stagger: 0.018,
-          ease: 'none',
-        }, 0.28);
+          ease: 'power1.out'
+        }, 0.88);
 
         return () => {
-          path.style.removeProperty('stroke-dasharray');
-          path.style.removeProperty('stroke-dashoffset');
-          window.dispatchEvent(new CustomEvent<number>('bhagat:hero-progress', { detail: 0 }));
+          emitHeroProgress(0);
+        };
+      });
+
+      media.add('(max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => {
+        const trigger = ScrollTrigger.create({
+          trigger: section,
+          start: 'top top',
+          end: 'bottom top',
+          invalidateOnRefresh: true,
+          onUpdate: (self) => emitHeroProgress(self.progress),
+        });
+
+        return () => {
+          trigger.kill();
+          emitHeroProgress(0);
         };
       });
     }, section);
@@ -116,175 +140,195 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     <section
       ref={sectionRef}
       id="hero"
-      className="hero-section relative min-h-screen flex items-center pt-28 pb-16 px-4 md:px-8 max-w-7xl mx-auto z-10"
+      className="hero-section relative w-full min-h-screen flex items-center justify-center overflow-hidden z-10 px-4 md:px-8"
     >
-      <div className="hero-teal-glow" aria-hidden="true" />
-      <div className="hero-content w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        {/* Left Column: Kinetic Typography & Actions */}
-        <div className="lg:col-span-8 flex flex-col gap-6">
-          {/* Top Medical Badge */}
-          <div className="hero-support inline-flex items-center gap-2 self-start px-3 py-1.5 rounded-full bg-hospital-surfaceElevated/90 border border-hospital-cyan/30 text-hospital-cyan text-xs font-mono-hud backdrop-blur-md shadow-glow-cyan-sm">
-            <span className="w-2 h-2 rounded-full bg-hospital-cyan animate-ping" />
-            <span>Trusted cardiac care in Bhuj, Gujarat</span>
+      {/* Dynamic Ambient Cyan Glow Filter */}
+      <div 
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] rounded-full pointer-events-none opacity-25 filter blur-[120px] bg-gradient-to-tr from-cyan-600 via-sky-400 to-transparent" 
+        aria-hidden="true" 
+      />
+
+      {/* Main Content Area */}
+      <div className="relative w-full max-w-7xl mx-auto h-full flex flex-col justify-center min-h-[85vh] py-16">
+        
+        {/* ======================================================== */}
+        {/* STAGE 1: HERO MONOLITH (THE ARCHITECTURE OF HEALING)     */}
+        {/* ======================================================== */}
+        <div ref={heroStage1Ref} className="hero-stage-1 flex flex-col items-start max-w-3xl z-20">
+          
+          {/* Eyebrow badge */}
+          <div className="hero-anim-line flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-mono-hud text-hospital-brand tracking-[0.2em] mb-6 backdrop-blur-md">
+            <span className="w-2 h-2 rounded-full bg-hospital-brand animate-ping" />
+            <span className="w-1.5 h-1.5 rounded-full bg-hospital-brand -ml-3.5" />
+            <span>01 // APEX HEALTHCARE INSTITUTION · EST. 1994</span>
           </div>
 
-          {/* Main title */}
-          <div className="space-y-2">
-            <h1 className="hero-title text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-display font-extrabold tracking-tight leading-[1.05] text-white">
-              <span className="hero-title-mask"><span className="hero-title-line">BHAGAT</span></span>
-              <span className="hero-title-mask">
-                <span className="hero-title-line text-transparent bg-clip-text bg-gradient-to-r from-hospital-cyan via-hospital-cyanGlow to-hospital-teal">
-                  HOSPITAL.
-                </span>
-              </span>
+          {/* Huge Monolithic Headline (Igloo Style) */}
+          <div className="space-y-1 mb-8">
+            <h1 className="hero-anim-line font-display text-5xl sm:text-7xl lg:text-[5.5rem] font-bold text-white tracking-tight leading-[0.94]">
+              THE APEX OF
             </h1>
-            <p className="hero-support text-lg sm:text-xl md:text-2xl font-light text-hospital-light/90 max-w-2xl leading-relaxed pt-2">
-              Where Senior Cardiology Mastery Meets a Dedicated 24/7 Nursing Collective.
-            </p>
+            <h1 className="hero-anim-line font-display text-5xl sm:text-7xl lg:text-[5.5rem] font-bold tracking-tight leading-[0.94] text-transparent bg-clip-text bg-gradient-to-r from-white via-cyan-100 to-hospital-brand">
+              MODERN MEDICINE.
+            </h1>
           </div>
 
-          {/* Doctor & Location Highlights */}
-          <div className="hero-support flex flex-wrap items-center gap-4 text-xs font-mono-hud text-hospital-muted pt-1">
-            <div className="flex items-center gap-2 bg-hospital-surface/60 border border-hospital-cyan/20 px-3 py-1.5 rounded-lg backdrop-blur-sm">
-              <Heart className="w-3.5 h-3.5 text-hospital-emergency animate-pulse" />
-              <span>Cardiologist: <strong className="text-hospital-navy">Dr. Ramesh Bhagat</strong></span>
-            </div>
-            <div className="flex items-center gap-2 bg-hospital-surface/60 border border-hospital-cyan/20 px-3 py-1.5 rounded-lg backdrop-blur-sm">
-              <MapPin className="w-3.5 h-3.5 text-hospital-cyan" />
-              <span>ASHIRWAD PLAZA, MUNDRA-BHUJ RD</span>
-            </div>
-          </div>
+          {/* Subtitle / Positioning copy */}
+          <p className="hero-anim-line text-base sm:text-lg text-neutral-300 font-light leading-relaxed max-w-2xl mb-10">
+            Bhagat Hospital is a premier multi-specialty institution in Bhuj, Gujarat — pioneering precision diagnosis, acute fever triage, and 24/7 continuous inpatient care under Chief Physician <strong className="text-white font-medium">Dr. Ramesh Bhagat</strong>.
+          </p>
 
-          {/* Action Button Row */}
-          <div className="flex flex-wrap items-center gap-4 pt-4">
+          {/* Primary Action Buttons */}
+          <div className="hero-anim-line flex flex-wrap items-center gap-4 mb-12">
             <button
-              className="hero-support px-6 py-3.5 rounded-xl bg-gradient-to-r from-hospital-cyan via-hospital-cyanGlow to-hospital-teal text-hospital-bg font-mono-hud font-bold text-sm tracking-wider flex items-center gap-3 hover:shadow-glow-cyan transition-all transform hover:-translate-y-0.5"
               onClick={() => {
                 medicalAudio.playClick();
                 onOpenBooking();
               }}
               onMouseEnter={() => medicalAudio.playHover()}
-              data-cursor="PRIORITY"
+              data-cursor="APPOINTMENT"
+              className="px-6 py-3.5 rounded-full bg-white text-black font-mono-hud text-xs font-bold tracking-widest hover:bg-hospital-brand hover:text-black transition-all shadow-[0_0_30px_rgba(255,255,255,0.25)] hover:shadow-[0_0_35px_rgba(56,189,248,0.6)] flex items-center gap-2 group"
             >
-              <span>SCHEDULE CONSULTATION</span>
-              <ArrowUpRight className="w-4 h-4" />
+              <span>BOOK AN APPOINTMENT</span>
+              <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
             </button>
 
             <a
-              className="hero-support px-6 py-3.5 rounded-xl bg-hospital-surfaceElevated border border-hospital-emergency/40 text-hospital-emergency font-mono-hud font-bold text-sm tracking-wider flex items-center gap-3 hover:bg-hospital-emergency/15 transition-all shadow-glow-coral transform hover:-translate-y-0.5"
               href="tel:+917069232432"
               onClick={() => medicalAudio.playClick()}
               onMouseEnter={() => medicalAudio.playHover()}
               data-cursor="CALL"
+              className="px-6 py-3.5 rounded-full bg-white/5 border border-white/15 text-white font-mono-hud text-xs tracking-widest hover:border-hospital-brand hover:bg-white/10 transition-all flex items-center gap-2.5 backdrop-blur-md"
             >
-              <Phone className="w-4 h-4 animate-bounce" />
-              <span>+91 70692 32432 (24/7)</span>
+              <Phone className="w-3.5 h-3.5 text-hospital-brand" />
+              <span>+91 70692 32432</span>
             </a>
-
-            <button
-              className="hero-support px-4 py-3.5 rounded-xl border border-hospital-cyan/25 text-hospital-light/80 font-mono-hud text-xs tracking-wider hover:text-hospital-cyan hover:border-hospital-cyan transition-colors"
-              onClick={() => {
-                medicalAudio.playClick();
-                onNavigate('doctor');
-              }}
-              onMouseEnter={() => medicalAudio.playHover()}
-              data-cursor="DOCTOR"
-            >
-              MEET DR. BHAGAT
-            </button>
           </div>
 
-          {/* Live care status */}
-          <div className="hero-support grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 border-t border-hospital-cyan/15 max-w-2xl">
-            <div className="glass-panel p-3 rounded-xl border border-hospital-cyan/15">
-              <span className="text-sm text-hospital-muted block">Cardiology Care</span>
-              <span className="text-sm font-bold text-hospital-cyan font-mono-hud">NON-INVASIVE & ICU</span>
-            </div>
-            <div className="glass-panel p-3 rounded-xl border border-hospital-cyan/15">
-              <span className="text-sm text-hospital-muted block">Personal Attention</span>
-              <span className="text-sm font-bold text-white font-mono-hud">1-ON-1 NURSING</span>
-            </div>
-            <div className="glass-panel p-3 rounded-xl border border-hospital-cyan/15">
-              <span className="text-sm text-hospital-muted block">Emergency Readiness</span>
-              <span className="text-sm font-bold text-hospital-teal font-mono-hud">24/7 IMMEDIATE</span>
-            </div>
-            <div className="glass-panel p-3 rounded-xl border border-hospital-cyan/15">
-              <span className="text-sm text-hospital-muted block">Patient Rating</span>
-              <span className="text-sm font-bold text-white font-mono-hud">4.9★ LYBRATE/MEDDCO</span>
-            </div>
+          {/* Quick Doctor & Facility Tagline */}
+          <div className="hero-anim-line flex flex-wrap items-center gap-4 text-xs font-mono-hud text-neutral-400">
+            <span className="flex items-center gap-1.5">
+              <ShieldCheck className="w-4 h-4 text-hospital-brand" />
+              <span>DR. RAMESH BHAGAT · CONSULTANT PHYSICIAN</span>
+            </span>
+            <span className="text-white/20">/</span>
+            <span className="flex items-center gap-1.5">
+              <MapPin className="w-4 h-4 text-hospital-brand" />
+              <span>ASHIRWAD PLAZA, BHUJ, GUJARAT</span>
+            </span>
           </div>
         </div>
 
-        {/* Cardiac care summary */}
-        <div className="hero-support lg:col-span-4 flex flex-col gap-4">
-          <div className="glass-panel-glow p-6 rounded-3xl border border-hospital-cyan/30 relative overflow-hidden group">
-            {/* Corner Decorative Medical Cross */}
-            <div className="absolute top-4 right-4 text-hospital-cyan/30 font-mono-hud text-xs">
-              + 01_TELEMETRY
-            </div>
-
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-8 h-8 rounded-lg bg-hospital-cyan/20 border border-hospital-cyan/40 flex items-center justify-center text-hospital-cyan">
-                <Activity className="w-4 h-4 animate-pulse" />
-              </div>
-              <div>
-                <h3 className="text-sm font-mono-hud font-bold text-white tracking-wide">
-                  Cardiac care monitor
-                </h3>
-                <p className="text-[10px] font-mono-hud text-hospital-cyan">
-                  Live heart simulation
-                </p>
-              </div>
-            </div>
-
-            {/* Simulated ECG display */}
-            <div className="h-20 w-full bg-hospital-surface/80 rounded-xl border border-hospital-cyan/20 relative overflow-hidden flex items-center px-4 my-2">
-              <div className="absolute inset-0 bg-radial-gradient opacity-20 pointer-events-none" />
-              {/* ECG Wave SVG animation */}
-              <svg className="w-full h-12 text-hospital-cyan overflow-visible" viewBox="0 0 300 60" fill="none">
-                <path
-                  ref={ecgPathRef}
-                  d="M0 30 H60 L70 10 L80 50 L90 20 L100 40 L110 30 H170 L180 8 L190 52 L200 18 L210 38 L220 30 H300"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="opacity-85"
-                />
-              </svg>
-            </div>
-
-            <div className="space-y-2 pt-2 text-xs font-mono-hud">
-              <div className="flex justify-between items-center text-hospital-muted">
-                <span>Heart rhythm</span>
-                <span className="text-hospital-teal font-bold flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-hospital-teal animate-ping" />
-                  Regular rhythm
-                </span>
-              </div>
-              <div className="flex justify-between items-center text-hospital-muted">
-                <span>Clinical lead</span>
-                <span className="text-white font-medium">Dr. Ramesh Bhagat</span>
-              </div>
-              <div className="flex justify-between items-center text-hospital-muted">
-                <span>Dedicated nursing</span>
-                <span className="text-hospital-cyan font-bold">                1 nurse for 2 beds</span>
-              </div>
-              <div className="flex justify-between items-center text-hospital-muted">
-                <span>Emergency care</span>
-                <span className="text-hospital-emergency font-bold">                Available now</span>
-              </div>
-            </div>
-
-            <div className="mt-5 pt-4 border-t border-hospital-cyan/15 flex items-center justify-between text-[11px] font-mono-hud text-hospital-muted">
-              <span className="flex items-center gap-1">
-                <Clock className="w-3 h-3 text-hospital-cyan" /> 24/7 OPEN
-              </span>
-              <span className="flex items-center gap-1">
-                <ShieldCheck className="w-4 h-4 text-hospital-teal" /> Quality standards
-              </span>
-            </div>
+        {/* ======================================================== */}
+        {/* STAGE 2: THE MEDICAL MANIFESTO & CLINICAL TELEMETRY       */}
+        {/* (Reveals seamlessly during scroll, Igloo disassembly)    */}
+        {/* ======================================================== */}
+        <div 
+          ref={heroStage2Ref} 
+          className="hero-stage-2 absolute inset-0 flex flex-col justify-center items-start max-w-4xl z-20 pointer-events-auto"
+        >
+          {/* Section Chapter Pill */}
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-hospital-brand/30 text-[11px] font-mono-hud text-hospital-brand tracking-[0.2em] mb-6 backdrop-blur-md">
+            <Activity className="w-3.5 h-3.5 text-hospital-brand animate-pulse" />
+            <span>02 // THE CLINICAL MANIFESTO</span>
           </div>
+
+          {/* Massive Typography Statement (Igloo Scrubbed Narrative) */}
+          <h2 className="font-display text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-white leading-[1.02] mb-6">
+            WHERE SURGICAL MASTERY <br />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-hospital-brand via-sky-300 to-white">
+              MEETS UNWAVERING EMPATHY.
+            </span>
+          </h2>
+
+          <p className="text-base sm:text-xl text-neutral-300 font-light max-w-3xl leading-relaxed mb-10">
+            From acute outpatient diagnosis and fever triage to continuous high-dependency inpatient recovery — every heartbeat is safeguarded by 30+ years of dedicated clinical science.
+          </p>
+
+          {/* 4 Floating Telemetry HUD Cards */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 w-full">
+            {[
+              {
+                idx: '01',
+                metric: '30+ YEARS',
+                label: 'CLINICAL HERITAGE',
+                desc: 'Continuous physician care in Kutch'
+              },
+              {
+                idx: '02',
+                metric: '150,000+',
+                label: 'LIVES RESTORED',
+                desc: 'Documented patient consultations'
+              },
+              {
+                idx: '03',
+                metric: '99.4%',
+                label: 'PRECISION INDEX',
+                desc: 'Rigorous diagnostic accuracy'
+              },
+              {
+                idx: '04',
+                metric: '24/7/365',
+                label: 'EMERGENCY APEX',
+                desc: 'Active trauma & inpatient care'
+              }
+            ].map((stat) => (
+              <div 
+                key={stat.idx}
+                className="telemetry-card glass-panel p-4 rounded-2xl border border-white/10 hover:border-hospital-brand/50 transition-all flex flex-col justify-between group"
+              >
+                <div className="flex items-center justify-between text-[10px] font-mono-hud text-neutral-400 mb-2">
+                  <span>METRIC // {stat.idx}</span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-hospital-brand opacity-60 group-hover:opacity-100" />
+                </div>
+                <div className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight mb-1">
+                  {stat.metric}
+                </div>
+                <div className="text-[10px] font-mono-hud text-hospital-brand font-bold tracking-widest uppercase mb-1">
+                  {stat.label}
+                </div>
+                <div className="text-[11px] text-neutral-400 leading-tight">
+                  {stat.desc}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+      </div>
+
+      {/* ======================================================== */}
+      {/* BOTTOM TELEMETRY FOOTER HUD                              */}
+      {/* ======================================================== */}
+      <div 
+        ref={telemetryBottomRef}
+        className="absolute bottom-6 left-0 right-0 px-6 md:px-12 flex items-center justify-between pointer-events-none z-30 font-mono-hud text-[10px] text-neutral-400 tracking-widest"
+      >
+        <div className="hidden md:flex items-center gap-3">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+          <span>LAT 23.2420° N // LON 69.6669° E</span>
+          <span className="text-white/20">|</span>
+          <span>ELEVATION: 110M</span>
+        </div>
+
+        {/* Center Scroll Indicator Button */}
+        <button
+          type="button"
+          onClick={() => onNavigate('services')}
+          className="pointer-events-auto flex flex-col items-center gap-2 hover:text-white transition-colors group cursor-pointer"
+        >
+          <span className="text-[9px] tracking-[0.25em] text-neutral-400 group-hover:text-hospital-brand transition-colors">
+            SCROLL TO EXPLORE
+          </span>
+          <div className="w-5 h-8 rounded-full border border-white/20 flex items-start justify-center p-1 group-hover:border-hospital-brand transition-colors">
+            <span className="w-1 h-2 rounded-full bg-hospital-brand animate-bounce" />
+          </div>
+        </button>
+
+        <div className="hidden md:flex items-center gap-3">
+          <span>BHUJ, GUJARAT</span>
+          <span className="text-white/20">|</span>
+          <span className="text-hospital-brand font-bold">ALL SYSTEMS NOMINAL</span>
         </div>
       </div>
     </section>

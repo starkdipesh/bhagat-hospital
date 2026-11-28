@@ -8,17 +8,6 @@ export interface Department {
   metrics: string;
 }
 
-export interface Testimonial {
-  id: string;
-  name: string;
-  location: string;
-  condition: string;
-  comment: string;
-  source: 'Lybrate' | 'Meddco' | 'Google';
-  rating: number;
-  date: string;
-}
-
 export interface FacilityHotspot {
   id: string;
   name: string;
@@ -26,4 +15,3 @@ export interface FacilityHotspot {
   specs: string[];
   tag: string;
 }
-

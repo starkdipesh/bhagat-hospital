@@ -35,7 +35,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({ isOpen, onCl
   const [form, setForm] = useState<RequestForm>({
     patientName: '',
     phone: '',
-    department: 'Cardiology consultation',
+    department: 'General medical consultation',
     date: today(),
     consent: false,
   });
@@ -212,8 +212,9 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({ isOpen, onCl
                 value={form.department}
                 onChange={(event) => setForm({ ...form, department: event.target.value })}
               >
-                <option>Cardiology consultation</option>
-                <option>Cardiac diagnostic test</option>
+                <option>General medical consultation</option>
+                <option>Fever or common illness</option>
+                <option>Inpatient admission enquiry</option>
                 <option>Nursing care</option>
               </select>
             </label>

@@ -25,8 +25,8 @@ export default {
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
-        mono: ['Inter', 'system-ui', 'sans-serif'],
-        display: ['Fraunces', 'Georgia', 'serif']
+        mono: ['"JetBrains Mono"', '"Space Mono"', 'monospace'],
+        display: ['"Space Grotesk"', 'Inter', 'sans-serif']
       },
       boxShadow: {
         'glow-cyan': '0 0 35px -5px rgba(0, 163, 200, 0.35)',

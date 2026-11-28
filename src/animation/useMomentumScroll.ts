@@ -26,7 +26,7 @@ export function useMomentumScroll() {
     const unsubscribeFoundation = initScrollFoundation();
     const unsubscribeScroll = subscribeScroll((snapshot) => {
       // Find active section
-      const sections = ['hero', 'doctor', 'nursing', 'services', 'tour', 'stats', 'location'];
+      const sections = ['hero', 'services', 'doctor', 'nursing', 'tour', 'stats', 'location'];
       let currentSection = 'hero';
 
       const windowHeight = window.innerHeight;
