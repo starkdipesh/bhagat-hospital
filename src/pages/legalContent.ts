@@ -16,7 +16,7 @@ export const legalPages: Record<string, LegalPageContent> = {
       {
         heading: 'Information submitted through this website',
         paragraphs: [
-          'The appointment request form currently runs as a demonstration only. It does not submit, store, or send the details entered. An appointment is not made or confirmed through that form.',
+          'When you use the appointment request form, your entered details are either forwarded via WhatsApp (only when you press Send in WhatsApp) or submitted to the configured hospital appointment endpoint.',
           'If you call the hospital or choose to open WhatsApp, your device and the service you use will handle that communication. Do not send sensitive medical information through a channel unless you are comfortable with its privacy practices.',
         ],
       },
@@ -54,7 +54,7 @@ export const legalPages: Record<string, LegalPageContent> = {
       {
         heading: 'Appointment requests',
         paragraphs: [
-          'The online appointment request form is a demonstration and does not transmit a request or reserve a time. An appointment is not confirmed unless the hospital confirms it through a direct communication channel.',
+          'Submitting an appointment request through WhatsApp or the configured request form does not automatically confirm a consultation slot. An appointment is confirmed only after hospital staff respond through a direct communication channel.',
         ],
       },
       {
@@ -86,7 +86,7 @@ export const legalPages: Record<string, LegalPageContent> = {
       {
         heading: 'Urgent medical concerns',
         paragraphs: [
-          'For urgent medical concerns, contact emergency services in your area or call the hospital at +91 70692 32432. Do not rely on this website or its appointment request demonstration for emergency care.',
+          'For urgent medical concerns, contact emergency services in your area or call the hospital at +91 70692 32432. Do not rely on this website or its online appointment request form for emergency medical care.',
         ],
       },
       {

@@ -1,6 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AlertCircle, Calendar, CheckCircle, LoaderCircle, MessageCircle, Phone, X } from 'lucide-react';
+import {
+  AlertCircle,
+  Calendar,
+  CheckCircle,
+  LoaderCircle,
+  MessageCircle,
+  Phone,
+  X,
+} from 'lucide-react';
 import { medicalAudio } from '../hud/AudioSynthesizer';
+import { hospitalConfig } from '../../config/hospitalConfig';
 
 interface AppointmentModalProps {
   isOpen: boolean;
@@ -10,12 +19,12 @@ interface AppointmentModalProps {
 interface RequestForm {
   patientName: string;
   phone: string;
-  department: string;
+  service: string;
   date: string;
   consent: boolean;
 }
 
-type SubmissionState = 'idle' | 'loading' | 'success' | 'error';
+type SubmissionState = 'idle' | 'loading' | 'whatsapp-ready' | 'backend-success' | 'error';
 
 const today = () => {
   const date = new Date();
@@ -23,24 +32,27 @@ const today = () => {
   return localDate.toISOString().slice(0, 10);
 };
 
-const isValidIndianPhone = (value: string) => {
+const normalizeIndianPhone = (value: string) => {
   const digits = value.replace(/\D/g, '');
-  const nationalNumber = digits.length === 12 && digits.startsWith('91')
-    ? digits.slice(2)
-    : digits;
-  return /^[6-9]\d{9}$/.test(nationalNumber);
+  if (digits.length === 12 && digits.startsWith('91')) return digits.slice(2);
+  if (digits.length === 11 && digits.startsWith('0')) return digits.slice(1);
+  return digits;
 };
 
+const isValidIndianPhone = (value: string) => /^[6-9]\d{9}$/.test(normalizeIndianPhone(value));
+
 export const AppointmentModal: React.FC<AppointmentModalProps> = ({ isOpen, onClose }) => {
+  const defaultService = hospitalConfig.services[0]?.name || 'General Physician Consultation';
   const [form, setForm] = useState<RequestForm>({
     patientName: '',
     phone: '',
-    department: 'General medical consultation',
+    service: defaultService,
     date: today(),
     consent: false,
   });
   const [submissionState, setSubmissionState] = useState<SubmissionState>('idle');
   const [validationMessage, setValidationMessage] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
   const modalRef = useRef<HTMLElement | null>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -49,16 +61,19 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({ isOpen, onCl
     if (!isOpen) return;
     setSubmissionState('idle');
     setValidationMessage('');
+    setErrorMessage('');
   }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
-    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const getFocusable = () => Array.from(
-      modalRef.current?.querySelectorAll<HTMLElement>(
-        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled])',
-      ) ?? [],
-    );
+    const previousFocus =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const getFocusable = () =>
+      Array.from(
+        modalRef.current?.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled])'
+        ) ?? []
+      );
     getFocusable()[0]?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -90,20 +105,37 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({ isOpen, onCl
 
   if (!isOpen) return null;
 
+  const { appointmentApiUrl, whatsappNumber, phoneDisplay, phoneHref } = hospitalConfig.contact;
+  const cleanWhatsapp = whatsappNumber.replace(/\D/g, '');
+  const buildWhatsappHref = () => {
+    const message = [
+      `Hello ${hospitalConfig.name},`,
+      'I would like to request a consultation appointment.',
+      `Patient Name: ${form.patientName.trim()}`,
+      `Mobile: ${normalizeIndianPhone(form.phone)}`,
+      `Consultation: ${form.service}`,
+      `Preferred Date: ${form.date}`,
+    ].join('\n');
+    return `https://wa.me/${cleanWhatsapp}?text=${encodeURIComponent(message)}`;
+  };
+
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setValidationMessage('');
+    if (submissionState === 'loading') return;
 
-    if (!form.patientName.trim()) {
-      setValidationMessage('Enter the patient’s name.');
+    setValidationMessage('');
+    setErrorMessage('');
+
+    if (!form.patientName.trim() || form.patientName.trim().length < 2) {
+      setValidationMessage('Enter the patient’s full name (at least 2 characters).');
       return;
     }
     if (!isValidIndianPhone(form.phone)) {
       setValidationMessage('Enter a valid 10-digit Indian mobile number.');
       return;
     }
-    if (!form.department) {
-      setValidationMessage('Choose a department.');
+    if (!form.service) {
+      setValidationMessage('Choose a consultation service.');
       return;
     }
     if (!form.date || form.date < today()) {
@@ -111,24 +143,52 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({ isOpen, onCl
       return;
     }
     if (!form.consent) {
-      setValidationMessage('Please agree to be contacted about this request.');
+      setValidationMessage('Please agree to be contacted about this appointment request.');
       return;
     }
 
     medicalAudio.playClick();
-    setSubmissionState('loading');
-    try {
-      await new Promise((resolve) => window.setTimeout(resolve, 450));
-      setSubmissionState('success');
-    } catch (error) {
-      console.error('Appointment request placeholder failed.', error);
-      setSubmissionState('error');
-    }
-  };
 
-  // TODO: Replace this placeholder submit handler with the appointment-request backend API.
-  // TODO: Connect the verified WhatsApp appointment link before sending request details there.
-  const whatsappUrl = 'https://wa.me/917069232432';
+    // Mode A: Real backend endpoint when configured
+    if (appointmentApiUrl) {
+      setSubmissionState('loading');
+      try {
+        const response = await fetch(appointmentApiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            patientName: form.patientName.trim(),
+            phone: normalizeIndianPhone(form.phone),
+            service: form.service,
+            preferredDate: form.date,
+          }),
+        });
+        if (!response.ok) {
+          throw new Error(`Request failed with status ${response.status}`);
+        }
+        setSubmissionState('backend-success');
+      } catch {
+        setErrorMessage(
+          `Unable to submit your request right now. Please call ${phoneDisplay} or send your request via WhatsApp.`
+        );
+        setSubmissionState('error');
+      }
+      return;
+    }
+
+    // Mode B: Verified WhatsApp workflow
+    if (cleanWhatsapp) {
+      window.open(buildWhatsappHref(), '_blank', 'noopener,noreferrer');
+      setSubmissionState('whatsapp-ready');
+      return;
+    }
+
+    // Mode C: Honest unconfigured state
+    setErrorMessage(
+      `Online booking is not configured. Please call ${phoneDisplay} directly to request an appointment.`
+    );
+    setSubmissionState('error');
+  };
 
   return (
     <div
@@ -154,27 +214,53 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({ isOpen, onCl
         </button>
 
         <div className="appointment-heading">
-          <p>Bhagat Hospital · Bhuj</p>
+          <p>{hospitalConfig.name} &middot; {hospitalConfig.city}</p>
           <h2 id="appointment-title">Request an appointment</h2>
-          <p>Share your preferred details. This form is a demo and does not send or book an appointment.</p>
+          <p>
+            Consultation with {hospitalConfig.doctor.name} ({hospitalConfig.doctor.designation}).
+            {appointmentApiUrl
+              ? ' Submit your request below.'
+              : ' Submitting opens WhatsApp with your prefilled request.'}
+          </p>
         </div>
 
-        {submissionState === 'success' ? (
+        {submissionState === 'backend-success' ? (
           <div className="appointment-state" role="status">
             <CheckCircle className="appointment-state-icon" aria-hidden="true" />
-            <h3>Form validation complete</h3>
+            <h3>Appointment request received</h3>
             <p>
-              No appointment request has been sent. Call the hospital or open WhatsApp and share your preferred details to continue.
+              Your request has been sent to {hospitalConfig.name}. Staff will contact you at{' '}
+              {normalizeIndianPhone(form.phone)} to confirm your consultation slot.
+            </p>
+            <button type="button" className="appointment-text-button" onClick={onClose}>
+              Close
+            </button>
+          </div>
+        ) : submissionState === 'whatsapp-ready' ? (
+          <div className="appointment-state" role="status">
+            <CheckCircle className="appointment-state-icon" aria-hidden="true" />
+            <h3>Press Send in WhatsApp</h3>
+            <p>
+              WhatsApp has opened with your prefilled details. Please press <strong>Send</strong>{' '}
+              in WhatsApp to deliver your request. Your appointment is confirmed only after hospital
+              staff respond.
             </p>
             <div className="appointment-state-actions">
-              <a href="tel:+917069232432" className="contact-action-button">
-                <Phone aria-hidden="true" /> Call hospital
+              <a
+                href={buildWhatsappHref()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="contact-action-button"
+              >
+                <MessageCircle aria-hidden="true" /> Re-open WhatsApp
               </a>
-              <a href={whatsappUrl} target="_blank" rel="noreferrer" className="contact-action-button">
-                <MessageCircle aria-hidden="true" /> WhatsApp
+              <a href={phoneHref} className="contact-action-button">
+                <Phone aria-hidden="true" /> Call {phoneDisplay}
               </a>
             </div>
-            <button type="button" className="appointment-text-button" onClick={onClose}>Close</button>
+            <button type="button" className="appointment-text-button" onClick={onClose}>
+              Close
+            </button>
           </div>
         ) : (
           <form className="appointment-form" onSubmit={(event) => void handleSubmit(event)} noValidate>
@@ -201,21 +287,22 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({ isOpen, onCl
                 onChange={(event) => setForm({ ...form, phone: event.target.value })}
               />
               <span id="appointment-phone-help" className="appointment-field-help">
-                Enter a valid Indian mobile number.
+                Enter a valid 10-digit Indian mobile number.
               </span>
             </label>
 
             <label>
-              Department
+              Consultation / Service
               <select
                 required
-                value={form.department}
-                onChange={(event) => setForm({ ...form, department: event.target.value })}
+                value={form.service}
+                onChange={(event) => setForm({ ...form, service: event.target.value })}
               >
-                <option>General medical consultation</option>
-                <option>Fever or common illness</option>
-                <option>Inpatient admission enquiry</option>
-                <option>Nursing care</option>
+                {hospitalConfig.services.map((s) => (
+                  <option key={s.id} value={s.name}>
+                    {s.name}
+                  </option>
+                ))}
               </select>
             </label>
 
@@ -240,32 +327,33 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({ isOpen, onCl
                 checked={form.consent}
                 onChange={(event) => setForm({ ...form, consent: event.target.checked })}
               />
-              <span>I agree to be contacted about this appointment request.</span>
+              <span>
+                I agree to be contacted about this appointment request. Please avoid sharing
+                sensitive medical history here.
+              </span>
             </label>
 
-            {validationMessage && (
+            {(validationMessage || errorMessage) && (
               <p className="appointment-message appointment-message-error" role="alert">
-                <AlertCircle aria-hidden="true" /> {validationMessage}
-              </p>
-            )}
-            {submissionState === 'error' && (
-              <p className="appointment-message appointment-message-error" role="alert">
-                <AlertCircle aria-hidden="true" /> We couldn’t prepare this request. Please try again or call the hospital.
+                <AlertCircle aria-hidden="true" /> {validationMessage || errorMessage}
               </p>
             )}
 
             <button
               type="submit"
-              className="appointment-submit"
               disabled={submissionState === 'loading'}
+              className="appointment-submit-button"
             >
-              {submissionState === 'loading'
-                ? <><LoaderCircle className="animate-spin" aria-hidden="true" /> Preparing request…</>
-                : 'Continue with request'}
+              {submissionState === 'loading' ? (
+                <>
+                  <LoaderCircle className="animate-spin" aria-hidden="true" /> Sending Request...
+                </>
+              ) : appointmentApiUrl ? (
+                'Send Appointment Request'
+              ) : (
+                'Continue via WhatsApp'
+              )}
             </button>
-            <p className="appointment-disclaimer">
-              This demo does not transmit your information. An appointment is not confirmed until the hospital responds.
-            </p>
           </form>
         )}
       </section>

@@ -9,6 +9,7 @@ import {
   createEncasementPod,
 } from './MedicalInstruments';
 import { createMedicalParticleSystem } from './MedicalParticles';
+import { createFluidWaveLayer } from './FluidWaveShader';
 
 export interface VisualizerControls {
   updateMouse: (x: number, y: number) => void;
@@ -86,6 +87,9 @@ export function initCardiacVisualizer(canvas: HTMLCanvasElement): VisualizerCont
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
+  renderer.autoClear = false;
+
+  const fluidWave = createFluidWaveLayer(window.innerWidth, window.innerHeight);
 
   // ==========================================
   // 1. CINEMATIC LIGHTING RIG (IGLOO.INC STYLE)
@@ -298,6 +302,7 @@ export function initCardiacVisualizer(canvas: HTMLCanvasElement): VisualizerCont
     camera.updateProjectionMatrix();
     renderer.setPixelRatio(getPixelRatio());
     renderer.setSize(width, height);
+    fluidWave.resize(width, height);
   };
   window.addEventListener('resize', resize, { passive: true });
 
@@ -538,6 +543,10 @@ export function initCardiacVisualizer(canvas: HTMLCanvasElement): VisualizerCont
       scrollProgress
     );
 
+    renderer.clear();
+    fluidWave.update(elapsedTime, mouseX, mouseY);
+    renderer.render(fluidWave.scene, fluidWave.camera);
+    renderer.clearDepth();
     renderer.render(scene, camera);
   };
 
@@ -584,6 +593,7 @@ export function initCardiacVisualizer(canvas: HTMLCanvasElement): VisualizerCont
       window.removeEventListener('resize', resize);
 
       particles.destroy();
+      fluidWave.dispose();
 
       stageRoot.traverse((object) => {
         if (!(object instanceof THREE.Mesh) && !(object instanceof THREE.LineSegments)) return;

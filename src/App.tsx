@@ -11,11 +11,11 @@ import { LegalPage } from './pages/LegalPages';
 import { legalPages } from './pages/legalContent';
 import { getAppPath, normalizeAppPath } from './utils/sitePaths';
 
-// ── New premium sections ─────────────────────────────────────────────
+// ── Active hospital sections ────────────────────────────────────────
 import { HeroSectionV2 }        from './components/sections/HeroSectionV2';
 import { AboutSection }         from './components/sections/AboutSection';
 import { DepartmentsSection }   from './components/sections/DepartmentsSection';
-import { StatsSection }         from './components/sections/StatsSection';
+import { PatientJourneySection } from './components/sections/PatientJourneySection';
 import { DoctorsSection }       from './components/sections/DoctorsSection';
 import { FacilitiesSection }    from './components/sections/FacilitiesSection';
 import { TestimonialsSection }  from './components/sections/TestimonialsSection';
@@ -58,8 +58,8 @@ const HospitalWebsite: React.FC = () => {
         <HeroSectionV2    onOpenBooking={booking} onNavigate={nav} />
         <AboutSection />
         <DepartmentsSection />
-        <StatsSection />
         <DoctorsSection   onOpenBooking={booking} />
+        <PatientJourneySection />
         <FacilitiesSection />
         <TestimonialsSection />
         <CTASection       onOpenBooking={booking} />
@@ -117,7 +117,7 @@ export const App: React.FC = () => {
     <>
       <SeoMetadata
         title="Bhagat Hospital | Dr. Ramesh Bhagat, Consultant Physician | Bhuj"
-        description="Find Bhagat Hospital in Bhuj, Gujarat. Learn about general consultations, care for fever and common illnesses, possible inpatient admission, and how to contact Dr. Ramesh Bhagat, Consultant Physician."
+        description="Bhagat Hospital in Bhuj, Gujarat — a single-doctor hospital lead by Consultant Physician Dr. Ramesh Bhagat, offering personalised consultations and attentive medical care."
         includeStructuredData
       />
       <HospitalWebsite />

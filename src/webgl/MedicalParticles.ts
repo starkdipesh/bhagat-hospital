@@ -17,6 +17,8 @@ export interface ParticleSystemControls {
 /* ------------------------------------------------------------------ */
 const WBC_VERT = /* glsl */`
   uniform float u_time;
+  uniform float u_alphaScale;
+  uniform float u_sizeScale;
   attribute float a_size;
   attribute float a_phase;
   attribute float a_hue;   // 0 = cool-blue WBC, 1 = warm-white WBC
@@ -30,12 +32,12 @@ const WBC_VERT = /* glsl */`
 
     // Gentle breathing scale over time
     float breath = 1.0 + 0.08 * sin(u_time * 1.4 + a_phase * 6.28);
-    float sz = a_size * breath;
+    float sz = a_size * breath * u_sizeScale;
 
     vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
     // Bigger when closer to camera (pseudo-depth variation)
     float depth = clamp(-mvPosition.z / 20.0, 0.0, 1.0);
-    v_alpha = mix(0.55, 0.85, 1.0 - depth) * (0.7 + 0.3 * sin(u_time * 0.7 + a_phase));
+    v_alpha = mix(0.55, 0.85, 1.0 - depth) * (0.7 + 0.3 * sin(u_time * 0.7 + a_phase)) * u_alphaScale;
 
     gl_PointSize = sz * (450.0 / -mvPosition.z);
     gl_Position  = projectionMatrix * mvPosition;
@@ -137,7 +139,11 @@ export function createMedicalParticleSystem(): ParticleSystemControls {
   dustGeo.setAttribute('a_hue',    new THREE.BufferAttribute(dustHues, 1));
 
   const dustMat = new THREE.ShaderMaterial({
-    uniforms:       { u_time: { value: 0 } },
+    uniforms: {
+      u_time: { value: 0 },
+      u_alphaScale: { value: window.innerWidth < 768 ? 0.38 : 1.0 },
+      u_sizeScale: { value: window.innerWidth < 768 ? 0.62 : 1.0 },
+    },
     vertexShader:   WBC_VERT,
     fragmentShader: WBC_FRAG,
     transparent:    true,
@@ -184,7 +190,11 @@ export function createMedicalParticleSystem(): ParticleSystemControls {
   swarmGeo.setAttribute('a_hue',    new THREE.BufferAttribute(swarmHues, 1));
 
   const swarmMat = new THREE.ShaderMaterial({
-    uniforms:       { u_time: { value: 0 } },
+    uniforms: {
+      u_time: { value: 0 },
+      u_alphaScale: { value: window.innerWidth < 768 ? 0.34 : 1.0 },
+      u_sizeScale: { value: window.innerWidth < 768 ? 0.58 : 1.0 },
+    },
     vertexShader:   WBC_VERT,
     fragmentShader: WBC_FRAG,
     transparent:    true,
@@ -205,7 +215,12 @@ export function createMedicalParticleSystem(): ParticleSystemControls {
     group,
     update: (_delta, elapsedTime, mouseX, mouseY, velocity, scrollProgress) => {
       // 1. Advance shared WBC time uniform
+      const isMob = window.innerWidth < 768;
       dustMat.uniforms.u_time.value = elapsedTime;
+      dustMat.uniforms.u_alphaScale.value = isMob ? 0.38 : 1.0;
+      dustMat.uniforms.u_sizeScale.value = isMob ? 0.62 : 1.0;
+      swarmMat.uniforms.u_alphaScale.value = isMob ? 0.34 : 1.0;
+      swarmMat.uniforms.u_sizeScale.value = isMob ? 0.58 : 1.0;
 
       // 2. Drift ambient WBC layer
       const dPosAttr = dustGeo.getAttribute('position') as THREE.BufferAttribute;

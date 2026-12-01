@@ -1585,7 +1585,24 @@ textarea:focus-visible,
 
   .emergency-float {
     right: 1rem;
-    bottom: calc(5.2rem + env(safe-area-inset-bottom));
+    bottom: calc(1.25rem + env(safe-area-inset-bottom));
+  }
+
+  .mobile-readability-scrim {
+    background: radial-gradient(
+      ellipse at center,
+      rgba(5, 11, 22, 0.84) 0%,
+      rgba(5, 11, 22, 0.64) 68%,
+      rgba(5, 11, 22, 0.12) 100%
+    );
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border-radius: 1.5rem;
+    padding: 1.5rem 1rem;
+  }
+
+  .mobile-text-shadow {
+    text-shadow: 0 2px 16px rgba(4, 9, 18, 0.9);
   }
 
   .mobile-contact-bar {
