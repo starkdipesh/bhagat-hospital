@@ -1,30 +1,22 @@
 import React from 'react';
 import { Phone } from 'lucide-react';
+import { useHospitalContent } from '../../context/CmsContext';
 
 interface ContactActionsProps {
   onOpenBooking?: () => void;
 }
 
-export const ContactActions: React.FC<ContactActionsProps> = () => (
-  <>
-    <a className="emergency-float" href="tel:+917069232432" aria-label="Call Bhagat Hospital">
-      <Phone aria-hidden="true" />
-    </a>
-    {/* 
-    <nav className="mobile-contact-bar" aria-label="Quick contact actions">
-      <a href="tel:+917069232432">
+export const ContactActions: React.FC<ContactActionsProps> = () => {
+  const { config } = useHospitalContent();
+  return (
+    <>
+      <a
+        className="emergency-float"
+        href={config.contact.phoneHref}
+        aria-label={`Call ${config.name}`}
+      >
         <Phone aria-hidden="true" />
-        <span>Call</span>
       </a>
-      <a href="https://wa.me/917069232432" target="_blank" rel="noreferrer">
-        <MessageCircle aria-hidden="true" />
-        <span>WhatsApp</span>
-      </a>
-      <button type="button" onClick={onOpenBooking}>
-        <Calendar aria-hidden="true" />
-        <span>Book</span>
-      </button>
-    </nav>
-    */}
-  </>
-);
+    </>
+  );
+};

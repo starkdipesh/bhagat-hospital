@@ -12,7 +12,8 @@ import {
   HeartPulse,
   ClipboardCheck,
 } from 'lucide-react';
-import { hospitalConfig, type ServiceItem } from '../../config/hospitalConfig';
+import { type ServiceItem } from '../../config/hospitalConfig';
+import { useHospitalContent } from '../../context/CmsContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -26,6 +27,9 @@ const iconMap: Record<ServiceItem['iconName'], React.ReactNode> = {
 };
 
 export const DepartmentsSection: React.FC = () => {
+  const { config: hospitalConfig } = useHospitalContent();
+  const { sectionHeaders } = hospitalConfig;
+  const activeServices = hospitalConfig.services.filter((s) => s.isActive !== false);
   const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -53,19 +57,19 @@ export const DepartmentsSection: React.FC = () => {
         <div className="max-w-2xl mb-8">
           <div className="flex items-center gap-2.5 text-xs font-medium text-[#0f766e] mb-3">
             <span className="w-5 h-px bg-[#0f766e]" aria-hidden="true" />
-            <span>Medical services</span>
+            <span>{sectionHeaders.servicesEyebrow}</span>
           </div>
           <h2 className="font-display font-normal text-4xl sm:text-5xl text-[#1f1b16] leading-[1.06] tracking-tight">
-            Focused care by your{' '}
-            <span className="text-[#0f766e]">Consultant Physician.</span>
+            {sectionHeaders.servicesHeading}{' '}
+            <span className="text-[#0f766e]">{sectionHeaders.servicesHeadingAccent}</span>
           </h2>
           <p className="mt-4 text-base text-[#5e554a]">
-            Consultations and ongoing medical guidance provided by {hospitalConfig.doctor.name} at {hospitalConfig.name}.
+            {sectionHeaders.servicesSubheading}
           </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {hospitalConfig.services.map((service) => (
+          {activeServices.map((service) => (
             <article
               key={service.id}
               className="dept-card min-w-0 rounded-xl p-5 bg-[#f7f4ee] border border-[#1f1b16]/8 hover:border-[#0f766e]/30 transition-colors flex flex-col justify-between gap-4"

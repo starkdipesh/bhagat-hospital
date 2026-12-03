@@ -4,11 +4,13 @@
 import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { hospitalConfig } from '../../config/hospitalConfig';
+import { useHospitalContent } from '../../context/CmsContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export const PatientJourneySection: React.FC = () => {
+  const { config: hospitalConfig } = useHospitalContent();
+  const { sectionHeaders } = hospitalConfig;
   const sectionRef = useRef<HTMLElement>(null);
   const lineRef = useRef<HTMLDivElement>(null);
 
@@ -55,10 +57,11 @@ export const PatientJourneySection: React.FC = () => {
         <div className="max-w-2xl mb-8">
           <div className="flex items-center gap-2.5 text-xs font-medium text-[#0f766e] mb-3">
             <span className="w-5 h-px bg-[#0f766e]" aria-hidden="true" />
-            <span>Patient healthcare journey</span>
+            <span>{sectionHeaders.journeyEyebrow}</span>
           </div>
           <h2 className="font-display font-normal text-4xl sm:text-5xl text-[#1f1b16] leading-[1.06] tracking-tight">
-            Clear steps from <span className="text-[#0f766e]">visit to follow-up.</span>
+            {sectionHeaders.journeyHeading}{' '}
+            <span className="text-[#0f766e]">{sectionHeaders.journeyHeadingAccent}</span>
           </h2>
         </div>
 

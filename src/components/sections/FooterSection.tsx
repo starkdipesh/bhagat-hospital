@@ -3,21 +3,14 @@
  */
 import React from 'react';
 import { Phone, Mail, MapPin, ExternalLink, Clock, Calendar } from 'lucide-react';
-import { hospitalConfig } from '../../config/hospitalConfig';
-
-const quickLinks = [
-  { label: 'Home', id: 'hero' },
-  { label: 'About', id: 'about' },
-  { label: 'Services', id: 'services' },
-  { label: 'Doctor', id: 'doctors' },
-  { label: 'Patient Journey', id: 'journey' },
-  { label: 'Facilities', id: 'facilities' },
-];
+import { useHospitalContent } from '../../context/CmsContext';
 
 export const FooterSection: React.FC<{
   onOpenBooking: () => void;
   onOpenLegal: (path: string) => void;
 }> = ({ onOpenBooking, onOpenLegal }) => {
+  const { config: hospitalConfig } = useHospitalContent();
+  const visibleQuickLinks = hospitalConfig.footerQuickLinks.filter((item) => item.visible !== false);
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
     if (el) {
@@ -27,7 +20,7 @@ export const FooterSection: React.FC<{
 
   return (
     <footer id="footer" className="relative overflow-x-clip bg-[#efe9df] text-[#1f1b16] border-t border-[#1f1b16]/10">
-      <div className="max-w-6xl mx-auto px-6 sm:px-8 lg:px-12 pt-10 pb-20 sm:pb-14">
+      <div className="max-w-6xl mx-auto px-6 sm:px-8 lg:px-12 pt-10 pb-10">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-7 md:gap-8">
           {/* Brand */}
           <div className="lg:col-span-4 min-w-0">
@@ -36,7 +29,7 @@ export const FooterSection: React.FC<{
                 className="w-9 h-9 rounded-lg flex items-center justify-center bg-[#0f766e]/10 border border-[#0f766e]/20 overflow-hidden"
                 aria-hidden="true"
               >
-                <img src="/images/logo.png" alt="" className="w-full h-full object-contain" />
+                <img src={hospitalConfig.logoSrc || '/images/logo.png'} alt={hospitalConfig.logoAlt} className="w-full h-full object-contain" />
               </span>
               <span className="font-sans font-semibold text-base text-[#1f1b16]">
                 {hospitalConfig.name}
@@ -57,7 +50,7 @@ export const FooterSection: React.FC<{
               Navigation
             </h3>
             <ul className="space-y-2.5 text-sm">
-              {quickLinks.map((item) => (
+              {visibleQuickLinks.map((item) => (
                 <li key={item.id}>
                   <button
                     type="button"
@@ -154,7 +147,7 @@ export const FooterSection: React.FC<{
         {/* Bottom bar */}
         <div className="mt-8 pt-5 border-t border-[#1f1b16]/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#7b7266]">
           <div>
-            &copy; {new Date().getFullYear()} {hospitalConfig.name}, Bhuj. All rights reserved.
+            &copy; {new Date().getFullYear()} {hospitalConfig.name}, {hospitalConfig.city.split(',')[0]}. All rights reserved.
           </div>
           <div className="flex flex-wrap justify-center sm:justify-end gap-5">
             {[

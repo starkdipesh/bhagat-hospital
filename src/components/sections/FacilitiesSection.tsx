@@ -5,13 +5,15 @@ import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ChevronLeft, ChevronRight, ImageIcon } from 'lucide-react';
-import { hospitalConfig } from '../../config/hospitalConfig';
+import { useHospitalContent } from '../../context/CmsContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const AUTO_ADVANCE_MS = 4500;
 
 export const FacilitiesSection: React.FC = () => {
+  const { config: hospitalConfig } = useHospitalContent();
+  const { sectionHeaders } = hospitalConfig;
   const sectionRef = useRef<HTMLElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const tabListRef = useRef<HTMLDivElement>(null);
@@ -19,7 +21,7 @@ export const FacilitiesSection: React.FC = () => {
   const [isVisible, setIsVisible] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [hasInteracted, setHasInteracted] = useState(false);
-  const facilities = hospitalConfig.facilities;
+  const facilities = hospitalConfig.facilities.filter((f) => f.isPublished !== false);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -85,13 +87,15 @@ export const FacilitiesSection: React.FC = () => {
     list.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
   }, [active]);
 
-  const fac = facilities[active];
+  const safeActive = facilities.length > 0 ? Math.min(active, facilities.length - 1) : 0;
+  const fac = facilities[safeActive];
+  if (!fac) return null;
   const selectIndex = (index: number) => {
     setHasInteracted(true);
     setActive(index);
   };
-  const goPrev = () => selectIndex((active - 1 + facilities.length) % facilities.length);
-  const goNext = () => selectIndex((active + 1) % facilities.length);
+  const goPrev = () => selectIndex((safeActive - 1 + facilities.length) % facilities.length);
+  const goNext = () => selectIndex((safeActive + 1) % facilities.length);
 
   return (
     <section
@@ -111,13 +115,14 @@ export const FacilitiesSection: React.FC = () => {
         <div className="max-w-2xl mb-6 lg:mb-8">
           <div className="flex items-center gap-2.5 text-xs font-medium text-[#0f766e] mb-3">
             <span className="w-5 h-px bg-[#0f766e]" aria-hidden="true" />
-            <span>Hospital facilities</span>
+            <span>{sectionHeaders.facilitiesEyebrow}</span>
           </div>
           <h2 className="font-display font-normal text-4xl sm:text-5xl text-[#1f1b16] leading-[1.06] tracking-tight">
-            Designed for calm, <span className="text-[#0f766e]">attentive visits.</span>
+            {sectionHeaders.facilitiesHeading}{' '}
+            <span className="text-[#0f766e]">{sectionHeaders.facilitiesHeadingAccent}</span>
           </h2>
           <p className="text-[#5e554a] mt-3 text-base">
-            Consultation, waiting, and examination spaces at Bhagat Hospital, Ashirwad Plaza, Bhuj.
+            Consultation, waiting, and examination spaces at {hospitalConfig.name}, {hospitalConfig.city}.
           </p>
         </div>
 

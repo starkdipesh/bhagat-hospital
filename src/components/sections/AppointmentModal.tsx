@@ -8,7 +8,8 @@ import {
   Phone,
   X,
 } from 'lucide-react';
-import { hospitalConfig } from '../../config/hospitalConfig';
+import { useHospitalContent } from '../../context/CmsContext';
+import { lockBackgroundScroll } from '../../animation/scrollFoundation';
 
 interface AppointmentModalProps {
   isOpen: boolean;
@@ -41,6 +42,7 @@ const normalizeIndianPhone = (value: string) => {
 const isValidIndianPhone = (value: string) => /^[6-9]\d{9}$/.test(normalizeIndianPhone(value));
 
 export const AppointmentModal: React.FC<AppointmentModalProps> = ({ isOpen, onClose }) => {
+  const { config: hospitalConfig } = useHospitalContent();
   const defaultService = hospitalConfig.services[0]?.name || 'General Physician Consultation';
   const [form, setForm] = useState<RequestForm>({
     patientName: '',
@@ -67,6 +69,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({ isOpen, onCl
     if (!isOpen) return;
     const previousFocus =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const unlockScroll = lockBackgroundScroll();
     const getFocusable = () =>
       Array.from(
         modalRef.current?.querySelectorAll<HTMLElement>(
@@ -98,6 +101,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({ isOpen, onCl
     document.addEventListener('keydown', handleKeyDown);
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
+      unlockScroll();
       previousFocus?.focus();
     };
   }, [isOpen]);
@@ -189,18 +193,21 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({ isOpen, onCl
 
   return (
     <div
-      className="appointment-modal-backdrop"
+      data-lenis-prevent
+      className="appointment-modal-backdrop overscroll-contain"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
       <section
         ref={modalRef}
-        className="appointment-modal glass-panel-glow"
+        data-lenis-prevent
+        className="appointment-modal glass-panel-glow overscroll-contain"
         role="dialog"
         aria-modal="true"
         aria-labelledby="appointment-title"
       >
+        <div data-lenis-prevent className="appointment-modal-scroll">
         <button
           type="button"
           onClick={onClose}
@@ -353,6 +360,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({ isOpen, onCl
             </button>
           </form>
         )}
+        </div>
       </section>
     </div>
   );

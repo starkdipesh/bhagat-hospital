@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useRef } from 'react';
 import { X } from 'lucide-react';
+import { lockBackgroundScroll } from '../../animation/scrollFoundation';
 
 export interface ModalProps {
   isOpen: boolean;
@@ -27,8 +28,7 @@ export const Modal: React.FC<ModalProps> = ({
     if (!isOpen) return;
 
     const previousActive = document.activeElement as HTMLElement | null;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const unlockScroll = lockBackgroundScroll();
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -42,7 +42,7 @@ export const Modal: React.FC<ModalProps> = ({
 
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = previousOverflow;
+      unlockScroll();
       previousActive?.focus?.();
     };
   }, [isOpen, onClose]);
@@ -51,7 +51,8 @@ export const Modal: React.FC<ModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#1f1b16]/45 backdrop-blur-sm"
+      data-lenis-prevent
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#1f1b16]/45 backdrop-blur-sm overscroll-contain"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -62,7 +63,7 @@ export const Modal: React.FC<ModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`relative w-full ${maxWidthClass} max-h-[85vh] flex flex-col rounded-xl bg-[#fdfbf7] border border-[#1f1b16]/12 shadow-lg outline-none`}
+        className={`relative w-full ${maxWidthClass} max-h-[85vh] flex flex-col overflow-hidden rounded-xl bg-[#fdfbf7] border border-[#1f1b16]/12 shadow-lg outline-none`}
       >
         <div className="flex items-start justify-between gap-4 px-6 py-5 border-b border-[#1f1b16]/8">
           <div>
@@ -91,7 +92,10 @@ export const Modal: React.FC<ModalProps> = ({
           </button>
         </div>
 
-        <div className="px-6 py-5 overflow-y-auto text-sm text-[#5e554a] leading-relaxed space-y-5">
+        <div
+          data-lenis-prevent
+          className="px-6 py-5 overflow-y-auto overscroll-contain text-sm text-[#5e554a] leading-relaxed space-y-5"
+        >
           {children}
         </div>
       </section>

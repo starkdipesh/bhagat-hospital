@@ -1,7 +1,10 @@
 {
   "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index.ts" },
     { "source": "/privacy-policy", "destination": "/privacy-policy/index.html" },
     { "source": "/terms-and-conditions", "destination": "/terms-and-conditions/index.html" },
-    { "source": "/medical-disclaimer", "destination": "/medical-disclaimer/index.html" }
+    { "source": "/medical-disclaimer", "destination": "/medical-disclaimer/index.html" },
+    { "source": "/admin", "destination": "/index.html" },
+    { "source": "/admin/(.*)", "destination": "/index.html" }
   ]
 }

@@ -3,24 +3,16 @@
  */
 import React, { useState, useEffect } from 'react';
 import { Phone, Calendar, Menu, X } from 'lucide-react';
-import { hospitalConfig } from '../../config/hospitalConfig';
+import { useHospitalContent } from '../../context/CmsContext';
 
 interface FixedHeaderV2Props {
   onOpenBooking: () => void;
   onNavigate: (id: string) => void;
 }
 
-const navItems = [
-  { id: 'hero',       label: 'Home' },
-  { id: 'about',      label: 'About' },
-  { id: 'services',   label: 'Services' },
-  { id: 'doctors',    label: 'Doctor' },
-  { id: 'journey',    label: 'Journey' },
-  { id: 'facilities', label: 'Facilities' },
-  { id: 'footer',     label: 'Contact' },
-];
-
 export const FixedHeaderV2: React.FC<FixedHeaderV2Props> = ({ onOpenBooking, onNavigate }) => {
+  const { config: hospitalConfig } = useHospitalContent();
+  const visibleNavItems = hospitalConfig.navbar.items.filter((item) => item.visible !== false);
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -50,7 +42,7 @@ export const FixedHeaderV2: React.FC<FixedHeaderV2Props> = ({ onOpenBooking, onN
             className="w-9 h-9 rounded-lg flex items-center justify-center bg-[#0f766e]/10 border border-[#0f766e]/20 overflow-hidden flex-shrink-0"
             aria-hidden="true"
           >
-            <img src="/images/logo.png" alt="" className="w-full h-full object-contain" />
+            <img src={hospitalConfig.logoSrc || '/images/logo.png'} alt={hospitalConfig.logoAlt} className="w-full h-full object-contain" />
           </span>
           <span className="flex flex-col min-w-0">
             <span className="font-sans font-semibold text-sm text-[#1f1b16] tracking-tight leading-tight truncate">
@@ -64,7 +56,7 @@ export const FixedHeaderV2: React.FC<FixedHeaderV2Props> = ({ onOpenBooking, onN
 
         {/* Desktop nav */}
         <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-6 text-sm font-medium text-[#5e554a]">
-          {navItems.map((item) => (
+          {visibleNavItems.map((item) => (
             <button
               key={item.id}
               type="button"
@@ -88,23 +80,27 @@ export const FixedHeaderV2: React.FC<FixedHeaderV2Props> = ({ onOpenBooking, onN
             {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
 
-          <a
-            href={hospitalConfig.contact.phoneHref}
-            className="flex items-center gap-2 h-9 px-3 rounded-lg border border-[#1f1b16]/12 bg-[#fdfbf7] text-[#1f1b16] text-xs font-medium hover:bg-[#efe9df] transition-colors"
-            aria-label={`Call Bhagat Hospital at ${hospitalConfig.contact.phoneDisplay}`}
-          >
-            <Phone className="w-3.5 h-3.5 text-[#0f766e]" strokeWidth={1.75} aria-hidden="true" />
-            <span className="hidden sm:inline font-mono">{hospitalConfig.contact.phoneDisplay}</span>
-          </a>
+          {hospitalConfig.navbar.showPhoneButton && (
+            <a
+              href={hospitalConfig.contact.phoneHref}
+              className="flex items-center gap-2 h-9 px-3 rounded-lg border border-[#1f1b16]/12 bg-[#fdfbf7] text-[#1f1b16] text-xs font-medium hover:bg-[#efe9df] transition-colors"
+              aria-label={`Call ${hospitalConfig.name} at ${hospitalConfig.contact.phoneDisplay}`}
+            >
+              <Phone className="w-3.5 h-3.5 text-[#0f766e]" strokeWidth={1.75} aria-hidden="true" />
+              <span className="hidden sm:inline font-mono">{hospitalConfig.contact.phoneDisplay}</span>
+            </a>
+          )}
 
-          <button
-            type="button"
-            onClick={onOpenBooking}
-            className="hidden sm:inline-flex items-center gap-2 h-9 px-4 rounded-lg bg-[#0f766e] text-white text-xs font-medium hover:bg-[#115e59] active:scale-[0.99] transition-colors"
-          >
-            <Calendar className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-            <span>Book consultation</span>
-          </button>
+          {hospitalConfig.navbar.showBookButton && (
+            <button
+              type="button"
+              onClick={onOpenBooking}
+              className="hidden sm:inline-flex items-center gap-2 h-9 px-4 rounded-lg bg-[#0f766e] text-white text-xs font-medium hover:bg-[#115e59] active:scale-[0.99] transition-colors"
+            >
+              <Calendar className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+              <span>{hospitalConfig.navbar.bookButtonLabel}</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -114,7 +110,7 @@ export const FixedHeaderV2: React.FC<FixedHeaderV2Props> = ({ onOpenBooking, onN
           aria-label="Mobile navigation"
           className="lg:hidden border-t border-[#1f1b16]/10 bg-[#fdfbf7] px-4 py-3 flex flex-col gap-1"
         >
-          {navItems.map((item) => (
+          {visibleNavItems.map((item) => (
             <button
               key={item.id}
               type="button"
@@ -125,13 +121,15 @@ export const FixedHeaderV2: React.FC<FixedHeaderV2Props> = ({ onOpenBooking, onN
               <span className="text-[#7b7266] text-xs" aria-hidden="true">→</span>
             </button>
           ))}
-          <button
-            type="button"
-            onClick={() => { setMobileOpen(false); onOpenBooking(); }}
-            className="mt-2 w-full h-11 rounded-lg bg-[#0f766e] text-white text-sm font-medium hover:bg-[#115e59] transition-colors"
-          >
-            Book appointment
-          </button>
+          {hospitalConfig.navbar.showBookButton && (
+            <button
+              type="button"
+              onClick={() => { setMobileOpen(false); onOpenBooking(); }}
+              className="mt-2 w-full h-11 rounded-lg bg-[#0f766e] text-white text-sm font-medium hover:bg-[#115e59] transition-colors"
+            >
+              {hospitalConfig.navbar.bookButtonLabel}
+            </button>
+          )}
         </nav>
       )}
     </header>

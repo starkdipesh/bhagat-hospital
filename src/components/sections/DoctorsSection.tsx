@@ -5,15 +5,16 @@ import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight, Award, CalendarCheck, FileBadge2, UserRound } from 'lucide-react';
-import { hospitalConfig } from '../../config/hospitalConfig';
+import { useHospitalContent } from '../../context/CmsContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export const DoctorsSection: React.FC<{ onOpenBooking: () => void }> = ({ onOpenBooking }) => {
+  const { config: hospitalConfig } = useHospitalContent();
+  const { doctor, sectionHeaders } = hospitalConfig;
   const sectionRef = useRef<HTMLElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
-  const { doctor } = hospitalConfig;
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -52,10 +53,11 @@ export const DoctorsSection: React.FC<{ onOpenBooking: () => void }> = ({ onOpen
         <div className="mb-8">
           <div className="flex items-center gap-2.5 text-xs font-medium text-[#0f766e] mb-3">
             <span className="w-5 h-px bg-[#0f766e]" aria-hidden="true" />
-            <span>Meet your physician</span>
+            <span>{sectionHeaders.doctorsEyebrow}</span>
           </div>
           <h2 className="font-display font-normal text-4xl sm:text-5xl text-[#1f1b16] leading-[1.06] tracking-tight">
-            Single-doctor <span className="text-[#0f766e]">continuity.</span>
+            {sectionHeaders.doctorsHeading}{' '}
+            <span className="text-[#0f766e]">{sectionHeaders.doctorsHeadingAccent}</span>
           </h2>
         </div>
 

@@ -4,21 +4,23 @@
 import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ArrowUpRight, ShieldCheck, MapPin, UserCheck, Stethoscope } from 'lucide-react';
-import { hospitalConfig } from '../../config/hospitalConfig';
+import { type HighlightIconName } from '../../config/hospitalConfig';
+import { useHospitalContent } from '../../context/CmsContext';
 
 interface HeroV2Props {
   onOpenBooking: () => void;
   onNavigate: (id: string) => void;
 }
 
-const factualHighlights = [
-  { icon: <UserCheck className="w-4 h-4" strokeWidth={1.5} />, title: 'Single-doctor', sub: 'Dedicated practice' },
-  { icon: <Stethoscope className="w-4 h-4" strokeWidth={1.5} />, title: 'Consultant', sub: 'Physician care' },
-  { icon: <MapPin className="w-4 h-4" strokeWidth={1.5} />, title: 'Bhuj', sub: 'Gujarat, India' },
-  { icon: <ShieldCheck className="w-4 h-4" strokeWidth={1.5} />, title: 'Direct', sub: 'Patient attention' },
-];
+const highlightIconMap: Record<HighlightIconName, React.ReactNode> = {
+  userCheck: <UserCheck className="w-4 h-4" strokeWidth={1.5} />,
+  stethoscope: <Stethoscope className="w-4 h-4" strokeWidth={1.5} />,
+  mapPin: <MapPin className="w-4 h-4" strokeWidth={1.5} />,
+  shieldCheck: <ShieldCheck className="w-4 h-4" strokeWidth={1.5} />,
+};
 
 export const HeroSectionV2: React.FC<HeroV2Props> = ({ onOpenBooking, onNavigate }) => {
+  const { config: hospitalConfig } = useHospitalContent();
   const sectionRef = useRef<HTMLElement>(null);
   const headRef    = useRef<HTMLDivElement>(null);
   const subRef     = useRef<HTMLParagraphElement>(null);
@@ -60,7 +62,7 @@ export const HeroSectionV2: React.FC<HeroV2Props> = ({ onOpenBooking, onNavigate
       {/* Studio-lit stethoscope backdrop blended into warm clinical paper */}
       <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
         <img
-          src="/images/hero-stethoscope.jpg"
+          src={hospitalConfig.heroBackdropSrc || '/images/hero-stethoscope.jpg'}
           alt=""
           className="w-full h-full object-cover object-right opacity-90 sm:opacity-100"
           {...({ fetchpriority: 'high' } as React.ImgHTMLAttributes<HTMLImageElement>)}
@@ -110,7 +112,7 @@ export const HeroSectionV2: React.FC<HeroV2Props> = ({ onOpenBooking, onNavigate
               onClick={onOpenBooking}
               className="inline-flex items-center justify-center gap-2 h-12 px-6 rounded-lg bg-[#0f766e] text-white text-sm font-medium hover:bg-[#115e59] active:scale-[0.99] transition-colors"
             >
-              <span>Book appointment</span>
+              <span>{hospitalConfig.heroPrimaryCtaLabel}</span>
               <ArrowUpRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
             </button>
             <button
@@ -118,15 +120,15 @@ export const HeroSectionV2: React.FC<HeroV2Props> = ({ onOpenBooking, onNavigate
               onClick={() => onNavigate('services')}
               className="inline-flex items-center justify-center gap-2 h-12 px-6 rounded-lg border border-[#1f1b16]/15 bg-[#fdfbf7]/90 text-[#1f1b16] text-sm font-medium hover:bg-[#efe9df] transition-colors"
             >
-              <span>Explore services</span>
+              <span>{hospitalConfig.heroSecondaryCtaLabel}</span>
             </button>
           </div>
 
           {/* Factual highlight strip */}
           <div className="mt-4 pt-6 border-t border-[#1f1b16]/10 grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-xl">
-            {factualHighlights.map((c) => (
+            {hospitalConfig.heroHighlights.map((c) => (
               <div key={c.title} className="flex flex-col gap-1">
-                <span className="text-[#0f766e]" aria-hidden="true">{c.icon}</span>
+                <span className="text-[#0f766e]" aria-hidden="true">{highlightIconMap[c.iconName]}</span>
                 <span className="font-sans font-medium text-sm text-[#1f1b16] leading-tight">{c.title}</span>
                 <span className="text-xs text-[#7b7266]">{c.sub}</span>
               </div>
