@@ -1,153 +1,248 @@
 /**
- * FacilitiesSection.tsx  –  Genuine Bhagat Hospital Facilities Gallery
+ * FacilitiesSection.tsx  –  Bhagat Hospital Facilities
  */
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ChevronRight, ImageIcon } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ImageIcon } from 'lucide-react';
 import { hospitalConfig } from '../../config/hospitalConfig';
 
 gsap.registerPlugin(ScrollTrigger);
 
+const AUTO_ADVANCE_MS = 4500;
+
 export const FacilitiesSection: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const tabListRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
+  const [isVisible, setIsVisible] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+  const [hasInteracted, setHasInteracted] = useState(false);
   const facilities = hospitalConfig.facilities;
 
   useEffect(() => {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         panelRef.current,
-        { x: 45, opacity: 0 },
+        { y: 20, opacity: 0 },
         {
-          x: 0,
+          y: 0,
           opacity: 1,
-          duration: 0.9,
+          duration: 0.65,
           ease: 'power3.out',
           clearProps: 'transform,opacity',
-          scrollTrigger: { trigger: sectionRef.current, start: 'top 74%', once: true },
+          scrollTrigger: { trigger: sectionRef.current, start: 'top 78%', once: true },
         }
       );
       gsap.fromTo(
         sectionRef.current!.querySelectorAll('.fac-tab'),
-        { x: -30, opacity: 0 },
+        { y: 14, opacity: 0 },
         {
-          x: 0,
+          y: 0,
           opacity: 1,
-          stagger: 0.08,
-          duration: 0.6,
-          ease: 'power2.out',
+          stagger: 0.06,
+          duration: 0.5,
+          ease: 'power3.out',
           clearProps: 'transform,opacity',
-          scrollTrigger: { trigger: sectionRef.current, start: 'top 74%', once: true },
+          scrollTrigger: { trigger: sectionRef.current, start: 'top 78%', once: true },
         }
       );
     }, sectionRef);
     return () => ctx.revert();
   }, []);
 
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsVisible(entry.isIntersecting),
+      { threshold: 0.25 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!isVisible || isPaused || hasInteracted || facilities.length <= 1) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const timer = window.setInterval(() => {
+      setActive((prev) => (prev + 1) % facilities.length);
+    }, AUTO_ADVANCE_MS);
+
+    return () => window.clearInterval(timer);
+  }, [isVisible, isPaused, hasInteracted, facilities.length]);
+
+  useEffect(() => {
+    const list = tabListRef.current;
+    if (!list) return;
+    const activeTab = list.children[active] as HTMLElement | undefined;
+    if (!activeTab) return;
+
+    const targetLeft = activeTab.offsetLeft - (list.clientWidth - activeTab.clientWidth) / 2;
+    list.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+  }, [active]);
+
   const fac = facilities[active];
+  const selectIndex = (index: number) => {
+    setHasInteracted(true);
+    setActive(index);
+  };
+  const goPrev = () => selectIndex((active - 1 + facilities.length) % facilities.length);
+  const goNext = () => selectIndex((active + 1) % facilities.length);
 
   return (
-    <section ref={sectionRef} id="facilities" className="relative py-24 md:py-32 overflow-hidden">
-      <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
-        <div
-          className="absolute bottom-0 left-0 w-[600px] h-[400px]"
-          style={{ background: 'radial-gradient(circle, rgba(0,60,160,0.14) 0%, transparent 70%)', filter: 'blur(80px)' }}
-        />
-        <svg className="absolute top-0 left-0 w-full h-8 sm:h-11 md:h-14 lg:h-[60px]" viewBox="0 0 1440 60" fill="none" preserveAspectRatio="none">
-          <path d="M0,60 Q720,0 1440,60" stroke="rgba(0,200,255,0.12)" strokeWidth="1" vectorEffect="non-scaling-stroke" fill="none" />
-        </svg>
-      </div>
-
-      <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-8">
-        <div className="mb-14">
-          <div className="flex items-center gap-2 text-[11px] font-mono-hud text-cyan-400 tracking-[0.22em] mb-4">
-            <span className="w-6 h-px bg-cyan-400" />
-            HOSPITAL FACILITIES
+    <section
+      ref={sectionRef}
+      id="facilities"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      onFocusCapture={() => setIsPaused(true)}
+      onBlurCapture={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          setIsPaused(false);
+        }
+      }}
+      className="relative overflow-x-clip py-12 md:py-16 bg-[#f7f4ee] border-b border-[#1f1b16]/8"
+    >
+      <div className="max-w-6xl mx-auto px-6 sm:px-8 lg:px-12">
+        <div className="max-w-2xl mb-6 lg:mb-8">
+          <div className="flex items-center gap-2.5 text-xs font-medium text-[#0f766e] mb-3">
+            <span className="w-5 h-px bg-[#0f766e]" aria-hidden="true" />
+            <span>Hospital facilities</span>
           </div>
-          <h2 className="font-display font-bold text-4xl sm:text-5xl lg:text-[3.4rem] text-white leading-tight tracking-tight max-w-2xl">
-            Prepared for Verified<br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 to-sky-400">
-              Hospital Photography.
-            </span>
+          <h2 className="font-display font-normal text-4xl sm:text-5xl text-[#1f1b16] leading-[1.06] tracking-tight">
+            Designed for calm, <span className="text-[#0f766e]">attentive visits.</span>
           </h2>
-          <p className="text-neutral-400 mt-4 text-base max-w-lg">
-            Dedicated gallery slots for genuine photographs of Bhagat Hospital’s consultation, waiting, and examination spaces.
+          <p className="text-[#5e554a] mt-3 text-base">
+            Consultation, waiting, and examination spaces at Bhagat Hospital, Ashirwad Plaza, Bhuj.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
-          <div className="lg:col-span-2 flex flex-col gap-3">
+        {/* Mobile horizontal tabs */}
+        <div
+          ref={tabListRef}
+          role="tablist"
+          aria-label="Hospital facilities"
+          className="flex lg:hidden w-full gap-2 overflow-x-auto no-scrollbar pb-3"
+        >
+          {facilities.map((f, i) => {
+            const isActive = active === i;
+            return (
+              <button
+                key={f.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => selectIndex(i)}
+                className={`flex-shrink-0 inline-flex items-center gap-2 h-10 px-3.5 rounded-lg border text-xs font-medium whitespace-nowrap transition-colors ${
+                  isActive
+                    ? 'bg-[#0f766e] border-[#0f766e] text-white'
+                    : 'bg-[#fdfbf7] border-[#1f1b16]/10 text-[#1f1b16] hover:bg-[#efe9df]'
+                }`}
+              >
+                <span className={`font-mono text-[11px] ${isActive ? 'text-white/80' : 'text-[#7b7266]'}`}>
+                  0{i + 1}
+                </span>
+                <span>{f.name}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+          {/* Desktop vertical list */}
+          <div className="hidden lg:flex lg:col-span-2 flex-col gap-3">
             {facilities.map((f, i) => (
               <button
                 key={f.id}
                 type="button"
-                onClick={() => setActive(i)}
-                className={`fac-tab text-left p-5 rounded-2xl border transition-all group flex items-start gap-4 ${
+                onClick={() => selectIndex(i)}
+                className={`fac-tab text-left p-5 rounded-xl border transition-colors flex items-start gap-4 ${
                   active === i
-                    ? 'glass-panel-glow border-cyan-400/40'
-                    : 'glass-panel border-white/10 hover:border-white/25'
+                    ? 'bg-[#fdfbf7] border-[#0f766e]/40 shadow-sm'
+                    : 'bg-[#fdfbf7]/60 border-[#1f1b16]/8 hover:bg-[#fdfbf7]'
                 }`}
               >
-                <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5 bg-cyan-400/10 border border-cyan-400/30">
-                  <span className="text-[11px] font-mono-hud font-bold text-cyan-300">{i + 1}</span>
+                <div
+                  className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5 border ${
+                    active === i
+                      ? 'bg-[#0f766e] border-[#0f766e] text-white'
+                      : 'bg-[#f7f4ee] border-[#1f1b16]/10 text-[#5e554a]'
+                  }`}
+                >
+                  <span className="font-mono text-xs font-medium">{i + 1}</span>
                 </div>
-                <div className="flex-1">
-                  <div className="font-display font-semibold text-white text-sm mb-1">{f.name}</div>
-                  <div className="text-neutral-400 text-xs leading-relaxed line-clamp-2">{f.description}</div>
+                <div className="flex-1 min-w-0">
+                  <div className="font-sans font-semibold text-[#1f1b16] text-sm mb-1">{f.name}</div>
+                  <div className="text-[#5e554a] text-xs leading-relaxed line-clamp-2">{f.description}</div>
                 </div>
                 <ChevronRight
-                  className={`w-4 h-4 transition-all mt-1 flex-shrink-0 ${
-                    active === i ? 'translate-x-1 text-cyan-400' : 'text-neutral-600'
+                  className={`w-4 h-4 transition-transform mt-1 flex-shrink-0 ${
+                    active === i ? 'translate-x-0.5 text-[#0f766e]' : 'text-[#7b7266]'
                   }`}
+                  strokeWidth={1.75}
                   aria-hidden="true"
                 />
               </button>
             ))}
           </div>
 
-          <div ref={panelRef} className="lg:col-span-3">
-            <div
-              className="relative rounded-3xl overflow-hidden h-full min-h-[380px] border border-cyan-400/30"
-              style={{ boxShadow: '0 0 50px rgba(0,180,255,0.14)' }}
-            >
-              <div
-                className="relative h-full min-h-[380px] p-8 flex flex-col justify-between"
-                style={{ background: 'linear-gradient(145deg, rgba(3,10,25,0.96) 0%, rgba(5,18,42,0.92) 100%)' }}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono-hud text-cyan-400 tracking-widest">
-                    {fac.code} &middot; {fac.category.toUpperCase()}
-                  </span>
-                  <span className="text-[10px] font-mono-hud text-neutral-500">
+          <div ref={panelRef} className="lg:col-span-3 min-w-0">
+            <div className="rounded-xl h-full min-h-[280px] sm:min-h-[340px] p-5 sm:p-6 bg-[#fdfbf7] border border-[#1f1b16]/10 flex flex-col justify-between">
+              <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#1f1b16]/8">
+                <span className="font-mono text-xs text-[#0f766e]">
+                  {fac.code} &middot; {fac.category}
+                </span>
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-xs text-[#7b7266]">
                     {active + 1} / {facilities.length}
                   </span>
-                </div>
-
-                {fac.imageSrc ? (
-                  <div className="my-6 overflow-hidden rounded-2xl border border-white/10 aspect-[16/9]">
-                    <img
-                      src={fac.imageSrc}
-                      alt={fac.alt}
-                      loading="lazy"
-                      className="w-full h-full object-cover"
-                    />
+                  <div className="flex lg:hidden items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={goPrev}
+                      aria-label="Previous facility"
+                      className="w-8 h-8 rounded-lg border border-[#1f1b16]/12 bg-[#f7f4ee] text-[#1f1b16] flex items-center justify-center hover:bg-[#efe9df] transition-colors"
+                    >
+                      <ChevronLeft className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={goNext}
+                      aria-label="Next facility"
+                      className="w-8 h-8 rounded-lg border border-[#1f1b16]/12 bg-[#f7f4ee] text-[#1f1b16] flex items-center justify-center hover:bg-[#efe9df] transition-colors"
+                    >
+                      <ChevronRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                    </button>
                   </div>
-                ) : (
-                  <div className="my-6 flex-1 rounded-2xl border border-dashed border-cyan-400/30 bg-white/[0.02] flex flex-col items-center justify-center p-8 text-center">
-                    <ImageIcon className="w-10 h-10 text-cyan-400/70 mb-3" aria-hidden="true" />
-                    <p className="text-sm font-semibold text-white">Verified Photograph Pending</p>
-                    <p className="mt-1.5 max-w-sm text-xs text-neutral-400 leading-relaxed">
-                      {fac.description}
-                    </p>
-                  </div>
-                )}
-
-                <div>
-                  <h3 className="font-display font-bold text-xl text-white">{fac.name}</h3>
-                  <p className="mt-1 text-xs text-neutral-400">{fac.description}</p>
                 </div>
+              </div>
+
+              {fac.imageSrc ? (
+                <div className="my-5 overflow-hidden rounded-lg border border-[#1f1b16]/8 aspect-[16/9]">
+                  <img
+                    src={fac.imageSrc}
+                    alt={fac.alt}
+                    loading="lazy"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              ) : (
+                <div className="my-5 flex-1 rounded-lg bg-[#efe9df] border border-[#1f1b16]/8 flex flex-col items-center justify-center p-6 sm:p-8 text-center">
+                  <ImageIcon className="w-7 h-7 text-[#7b7266] mb-3" strokeWidth={1.5} aria-hidden="true" />
+                  <p className="text-sm font-medium text-[#1f1b16]">{fac.name}</p>
+                  <p className="mt-1.5 max-w-sm text-xs text-[#5e554a] leading-relaxed">
+                    {fac.description}
+                  </p>
+                </div>
+              )}
+
+              <div>
+                <h3 className="font-display font-normal text-2xl text-[#1f1b16]">{fac.name}</h3>
+                <p className="mt-1 text-sm text-[#5e554a]">{fac.description}</p>
               </div>
             </div>
           </div>

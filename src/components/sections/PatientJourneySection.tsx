@@ -23,9 +23,9 @@ export const PatientJourneySection: React.FC = () => {
             ease: 'none',
             scrollTrigger: {
               trigger: sectionRef.current,
-              start: 'top 72%',
-              end: 'center 52%',
-              scrub: 0.5,
+              start: 'top 75%',
+              end: 'center 55%',
+              scrub: 0.4,
             },
           }
         );
@@ -33,15 +33,15 @@ export const PatientJourneySection: React.FC = () => {
 
       gsap.fromTo(
         sectionRef.current!.querySelectorAll('.journey-step-card'),
-        { y: 36, opacity: 0 },
+        { y: 18, opacity: 0 },
         {
           y: 0,
           opacity: 1,
-          stagger: 0.1,
-          duration: 0.7,
+          stagger: 0.08,
+          duration: 0.55,
           ease: 'power3.out',
           clearProps: 'transform,opacity',
-          scrollTrigger: { trigger: sectionRef.current, start: 'top 75%', once: true },
+          scrollTrigger: { trigger: sectionRef.current, start: 'top 78%', once: true },
         }
       );
     }, sectionRef);
@@ -50,50 +50,39 @@ export const PatientJourneySection: React.FC = () => {
   }, []);
 
   return (
-    <section ref={sectionRef} id="journey" className="relative py-24 md:py-32 overflow-hidden">
-      <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
-        <div
-          className="absolute inset-0"
-          style={{ background: 'linear-gradient(180deg, transparent 0%, rgba(0,20,60,0.35) 50%, transparent 100%)' }}
-        />
-        <svg className="absolute top-0 left-0 w-full h-8 sm:h-11 md:h-14 lg:h-[60px]" viewBox="0 0 1440 60" fill="none" preserveAspectRatio="none">
-          <path d="M0,0 Q360,60 720,30 Q1080,0 1440,50" stroke="rgba(0,200,255,0.14)" strokeWidth="1" vectorEffect="non-scaling-stroke" fill="none" />
-        </svg>
-      </div>
-
-      <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-8">
-        <div className="text-center mb-14">
-          <div className="flex items-center justify-center gap-2 text-[11px] font-mono-hud text-cyan-400 tracking-[0.22em] mb-4">
-            <span className="w-8 h-px bg-cyan-400" />
-            PATIENT HEALTHCARE JOURNEY
-            <span className="w-8 h-px bg-cyan-400" />
+    <section ref={sectionRef} id="journey" className="relative overflow-x-clip py-12 md:py-16 bg-[#fdfbf7] border-b border-[#1f1b16]/8">
+      <div className="max-w-6xl mx-auto px-6 sm:px-8 lg:px-12">
+        <div className="max-w-2xl mb-8">
+          <div className="flex items-center gap-2.5 text-xs font-medium text-[#0f766e] mb-3">
+            <span className="w-5 h-px bg-[#0f766e]" aria-hidden="true" />
+            <span>Patient healthcare journey</span>
           </div>
-          <h2 className="font-display font-bold text-4xl sm:text-5xl text-white leading-tight">
-            Clear Steps From <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 to-sky-400">Visit to Follow-up.</span>
+          <h2 className="font-display font-normal text-4xl sm:text-5xl text-[#1f1b16] leading-[1.06] tracking-tight">
+            Clear steps from <span className="text-[#0f766e]">visit to follow-up.</span>
           </h2>
         </div>
 
         <div className="relative">
-          {/* Animated connecting line on desktop */}
+          {/* Connecting hairline on desktop */}
           <div
             ref={lineRef}
             aria-hidden="true"
-            className="hidden lg:block absolute top-10 left-12 right-12 h-px bg-gradient-to-r from-cyan-400/20 via-cyan-400/70 to-cyan-400/20"
+            className="hidden lg:block absolute top-10 left-12 right-12 h-px bg-[#1f1b16]/12"
           />
 
-          <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {hospitalConfig.patientJourney.map((item) => (
               <li
                 key={item.step}
-                className="journey-step-card glass-panel-glow rounded-3xl p-7 border border-white/10 relative flex flex-col gap-4"
+                className="journey-step-card min-w-0 rounded-xl p-5 bg-[#f7f4ee] border border-[#1f1b16]/8 relative flex flex-col gap-3"
               >
-                <div className="w-12 h-12 rounded-2xl bg-cyan-400/10 border border-cyan-400/40 flex items-center justify-center font-mono-hud text-sm font-bold text-cyan-300 shadow-[0_0_20px_rgba(0,200,255,0.2)]">
+                <div className="w-10 h-10 rounded-lg bg-[#fdfbf7] border border-[#1f1b16]/10 flex items-center justify-center font-mono text-xs font-medium text-[#0f766e]">
                   {item.step}
                 </div>
-                <h3 className="font-display font-bold text-lg text-white">
+                <h3 className="font-sans font-semibold text-base text-[#1f1b16]">
                   {item.title}
                 </h3>
-                <p className="text-sm text-neutral-300 leading-relaxed">
+                <p className="text-sm text-[#5e554a] leading-relaxed">
                   {item.description}
                 </p>
               </li>

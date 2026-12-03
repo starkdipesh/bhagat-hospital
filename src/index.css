@@ -47,11 +47,7 @@
 .animate-float-up  { animation: float-up 5s ease-in-out infinite; }
 .animate-glow-pulse { animation: glow-pulse 2.4s ease-in-out infinite; }
 .text-shimmer {
-  background: linear-gradient(90deg, #fff 0%, #38bdf8 50%, #fff 100%);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: shimmer 3.5s linear infinite;
+  color: rgb(var(--color-primary));
 }
 
 :root {
@@ -78,10 +74,20 @@
 html {
   scroll-behavior: smooth;
   background: rgb(var(--color-background));
+  overflow-x: hidden;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+  max-width: 100%;
+  width: 100%;
 }
 
 body {
-  min-width: 320px;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
   margin: 0;
   font-family: var(--font-body);
   font-size: 16px;
@@ -92,15 +98,18 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+#root {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-heading);
   color: rgb(var(--color-primary));
   line-height: 1.12;
   text-wrap: balance;
-}
-
-.text-white {
-  color: rgb(var(--color-primary)) !important;
 }
 
 p {
@@ -217,35 +226,40 @@ textarea:focus-visible,
 }
 
 .font-mono-hud {
-  font-family: var(--font-mono, 'JetBrains Mono', 'Space Mono', monospace) !important;
-  letter-spacing: 0.18em !important;
-  text-transform: uppercase !important;
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  letter-spacing: 0.02em;
 }
 
 .font-display {
-  font-family: var(--font-heading, 'Space Grotesk', 'Inter', sans-serif) !important;
+  font-family: var(--font-heading, 'Instrument Serif', Georgia, serif);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 .glass-panel {
-  background: rgba(10, 15, 22, 0.65) !important;
-  backdrop-filter: blur(24px) !important;
-  -webkit-backdrop-filter: blur(24px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.6) !important;
+  background: rgb(var(--color-surface));
+  border: 1px solid rgba(31, 27, 22, 0.08);
+  box-shadow: 0 2px 12px rgba(31, 27, 22, 0.04);
 }
 
 .glass-panel-glow {
-  background: rgba(10, 15, 22, 0.78) !important;
-  backdrop-filter: blur(28px) !important;
-  -webkit-backdrop-filter: blur(28px) !important;
-  border: 1px solid rgba(56, 189, 248, 0.22) !important;
-  box-shadow: 0 0 35px -5px rgba(56, 189, 248, 0.18), 0 12px 40px -10px rgba(0, 0, 0, 0.7) !important;
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  background: rgb(var(--color-surface));
+  border: 1px solid rgba(31, 27, 22, 0.08);
+  box-shadow: 0 2px 12px rgba(31, 27, 22, 0.04);
+  transition: border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .glass-panel-glow:hover {
-  border-color: rgba(56, 189, 248, 0.5) !important;
-  box-shadow: 0 0 45px -5px rgba(56, 189, 248, 0.32), 0 14px 45px -10px rgba(0, 0, 0, 0.8) !important;
+  border-color: rgba(15, 118, 110, 0.28);
+  box-shadow: 0 8px 24px rgba(31, 27, 22, 0.07);
 }
 
 .skew-layer {
@@ -1905,7 +1919,8 @@ textarea:focus-visible,
     font-size: 0.72rem;
     letter-spacing: 0.08em;
   }
-  #hero h1 {
+  #hero h1,
+  #hero .hero2-line {
     font-size: clamp(1.9rem, 10vw, 2.4rem) !important;
   }
   #hero p {
@@ -1936,7 +1951,8 @@ textarea:focus-visible,
 
 /* ── Extra-small phones (375px – 479px) ── */
 @media (min-width: 375px) and (max-width: 479px) {
-  #hero h1 {
+  #hero h1,
+  #hero .hero2-line {
     font-size: clamp(2.2rem, 11vw, 2.9rem) !important;
   }
   #cta h2 {
@@ -2021,10 +2037,9 @@ iframe {
 /* ── Contact float button ── */
 @media (max-width: 479px) {
   .emergency-float {
-    right: 0.75rem;
-    bottom: calc(5.5rem + env(safe-area-inset-bottom));
-    padding: 0.6rem 0.85rem;
-    font-size: 0.82rem;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    padding: 0.75rem;
   }
 }
 

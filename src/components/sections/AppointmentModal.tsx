@@ -8,7 +8,6 @@ import {
   Phone,
   X,
 } from 'lucide-react';
-import { medicalAudio } from '../hud/AudioSynthesizer';
 import { hospitalConfig } from '../../config/hospitalConfig';
 
 interface AppointmentModalProps {
@@ -146,8 +145,6 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({ isOpen, onCl
       setValidationMessage('Please agree to be contacted about this appointment request.');
       return;
     }
-
-    medicalAudio.playClick();
 
     // Mode A: Real backend endpoint when configured
     if (appointmentApiUrl) {

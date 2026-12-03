@@ -24,15 +24,15 @@ export default {
         }
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
-        mono: ['"JetBrains Mono"', '"Space Mono"', 'monospace'],
-        display: ['"Space Grotesk"', 'Inter', 'sans-serif']
+        sans: ['"Instrument Sans"', 'Inter', 'system-ui', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'monospace'],
+        display: ['"Instrument Serif"', 'Georgia', 'serif']
       },
       boxShadow: {
-        'glow-cyan': '0 0 35px -5px rgba(0, 163, 200, 0.35)',
-        'glow-cyan-sm': '0 0 15px -2px rgba(0, 163, 200, 0.4)',
-        'glow-coral': '0 0 24px -5px rgba(214, 69, 80, 0.28)',
-        'glass': '0 8px 32px 0 rgba(0, 0, 0, 0.37)'
+        'glow-cyan': '0 4px 16px rgba(31, 27, 22, 0.06)',
+        'glow-cyan-sm': '0 2px 8px rgba(31, 27, 22, 0.05)',
+        'glow-coral': '0 4px 14px rgba(220, 38, 38, 0.14)',
+        'glass': '0 2px 12px rgba(31, 27, 22, 0.05)'
       },
       animation: {
         'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',

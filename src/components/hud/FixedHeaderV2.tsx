@@ -1,9 +1,8 @@
 /**
- * FixedHeaderV2.tsx  –  BHAGATHOSPITAL floating navigation bar
+ * FixedHeaderV2.tsx  –  Bhagat Hospital navigation bar
  */
 import React, { useState, useEffect } from 'react';
 import { Phone, Calendar, Menu, X } from 'lucide-react';
-import { medicalAudio } from './AudioSynthesizer';
 import { hospitalConfig } from '../../config/hospitalConfig';
 
 interface FixedHeaderV2Props {
@@ -12,13 +11,13 @@ interface FixedHeaderV2Props {
 }
 
 const navItems = [
-  { id: 'hero',       label: 'HOME' },
-  { id: 'about',      label: 'ABOUT' },
-  { id: 'services',   label: 'SERVICES' },
-  { id: 'doctors',    label: 'DOCTOR' },
-  { id: 'journey',    label: 'JOURNEY' },
-  { id: 'facilities', label: 'FACILITIES' },
-  { id: 'footer',     label: 'CONTACT' },
+  { id: 'hero',       label: 'Home' },
+  { id: 'about',      label: 'About' },
+  { id: 'services',   label: 'Services' },
+  { id: 'doctors',    label: 'Doctor' },
+  { id: 'journey',    label: 'Journey' },
+  { id: 'facilities', label: 'Facilities' },
+  { id: 'footer',     label: 'Contact' },
 ];
 
 export const FixedHeaderV2: React.FC<FixedHeaderV2Props> = ({ onOpenBooking, onNavigate }) => {
@@ -26,7 +25,7 @@ export const FixedHeaderV2: React.FC<FixedHeaderV2Props> = ({ onOpenBooking, onN
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 40);
+    const handleScroll = () => setScrolled(window.scrollY > 24);
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
@@ -34,65 +33,54 @@ export const FixedHeaderV2: React.FC<FixedHeaderV2Props> = ({ onOpenBooking, onN
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-500 ${
-        scrolled ? 'py-2' : 'py-3 sm:py-4'
-      } px-3 sm:px-4 md:px-8 pointer-events-none`}
+      className={`fixed top-0 left-0 right-0 z-40 transition-colors duration-200 ${
+        scrolled || mobileOpen
+          ? 'bg-[#fdfbf7]/95 backdrop-blur-md border-b border-[#1f1b16]/10'
+          : 'bg-[#f7f4ee]/80 backdrop-blur-sm border-b border-transparent'
+      }`}
     >
-      <div
-        className={`max-w-7xl mx-auto flex items-center justify-between rounded-full px-3 sm:px-5 py-2.5 sm:py-3 pointer-events-auto transition-all duration-500 ${
-          scrolled || mobileOpen
-            ? 'glass-panel shadow-[0_0_30px_rgba(0,180,255,0.18)]'
-            : 'bg-navy-950/40 backdrop-blur-sm'
-        } border border-white/10`}
-      >
+      <div className="max-w-6xl mx-auto h-16 px-6 sm:px-8 lg:px-12 flex items-center justify-between gap-4">
         {/* Brand */}
         <button
           type="button"
-          onClick={() => { medicalAudio.playClick(); onNavigate('hero'); }}
-          onMouseEnter={() => medicalAudio.playHover()}
-          className="flex items-center gap-2 sm:gap-3 group text-left"
+          onClick={() => onNavigate('hero')}
+          className="flex items-center gap-3 text-left group min-w-0"
         >
           <span
-            className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center overflow-hidden flex-shrink-0"
-            style={{ background: 'rgba(0,200,255,0.1)', border: '1.5px solid rgba(0,200,255,0.4)' }}
+            className="w-9 h-9 rounded-lg flex items-center justify-center bg-[#0f766e]/10 border border-[#0f766e]/20 overflow-hidden flex-shrink-0"
+            aria-hidden="true"
           >
-            <svg viewBox="0 0 24 24" className="w-4 h-4 sm:w-5 sm:h-5" fill="none" aria-hidden="true">
-              <rect x="10" y="4" width="4" height="16" rx="1.5" fill="rgba(0,200,255,0.9)" />
-              <rect x="4" y="10" width="16" height="4" rx="1.5" fill="rgba(0,200,255,0.9)" />
-            </svg>
-            <span className="absolute inset-0 rounded-full bg-cyan-400/20 opacity-0 group-hover:opacity-100 transition-opacity" />
+            <img src="/images/logo.png" alt="" className="w-full h-full object-contain" />
           </span>
-          <span className="flex flex-col">
-            <span className="font-display font-bold text-xs sm:text-sm text-white tracking-[0.14em] sm:tracking-[0.18em]">
-              {hospitalConfig.brandMark}
+          <span className="flex flex-col min-w-0">
+            <span className="font-sans font-semibold text-sm text-[#1f1b16] tracking-tight leading-tight truncate">
+              {hospitalConfig.name}
             </span>
-            <span className="text-[8px] sm:text-[9px] font-mono-hud text-neutral-400 tracking-wider hidden xs:block">
-              {hospitalConfig.city.toUpperCase()} &middot; {hospitalConfig.doctor.designation.toUpperCase()}
+            <span className="text-xs text-[#7b7266] hidden sm:block leading-tight truncate">
+              {hospitalConfig.city} &middot; {hospitalConfig.doctor.designation}
             </span>
           </span>
         </button>
 
         {/* Desktop nav */}
-        <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-5 font-mono-hud text-[10px] tracking-[0.18em] text-neutral-300">
+        <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-6 text-sm font-medium text-[#5e554a]">
           {navItems.map((item) => (
             <button
               key={item.id}
               type="button"
-              onClick={() => { medicalAudio.playClick(); onNavigate(item.id); }}
-              onMouseEnter={() => medicalAudio.playHover()}
-              className="relative py-1 hover:text-white transition-colors group"
+              onClick={() => onNavigate(item.id)}
+              className="py-1.5 hover:text-[#1f1b16] transition-colors"
             >
               {item.label}
-              <span className="absolute bottom-0 left-0 w-0 h-px bg-cyan-400 transition-all duration-300 group-hover:w-full" />
             </button>
           ))}
         </nav>
 
         {/* Actions */}
-        <div className="flex items-center gap-2 sm:gap-2.5">
+        <div className="flex items-center gap-2.5 flex-shrink-0">
           <button
             type="button"
-            className="lg:hidden p-2 rounded-full border border-white/10 bg-white/5 text-white"
+            className="lg:hidden p-2 rounded-lg border border-[#1f1b16]/12 bg-[#fdfbf7] text-[#1f1b16]"
             onClick={() => setMobileOpen((o) => !o)}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
@@ -102,21 +90,20 @@ export const FixedHeaderV2: React.FC<FixedHeaderV2Props> = ({ onOpenBooking, onN
 
           <a
             href={hospitalConfig.contact.phoneHref}
-            className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-full border border-cyan-400/30 bg-cyan-400/10 text-cyan-300 font-mono-hud text-[9px] sm:text-[10px] tracking-widest hover:bg-cyan-400/20 transition-all"
+            className="flex items-center gap-2 h-9 px-3 rounded-lg border border-[#1f1b16]/12 bg-[#fdfbf7] text-[#1f1b16] text-xs font-medium hover:bg-[#efe9df] transition-colors"
             aria-label={`Call Bhagat Hospital at ${hospitalConfig.contact.phoneDisplay}`}
           >
-            <Phone className="w-3 h-3" aria-hidden="true" />
-            <span className="hidden sm:inline">{hospitalConfig.contact.phoneDisplay}</span>
+            <Phone className="w-3.5 h-3.5 text-[#0f766e]" strokeWidth={1.75} aria-hidden="true" />
+            <span className="hidden sm:inline font-mono">{hospitalConfig.contact.phoneDisplay}</span>
           </a>
 
           <button
             type="button"
-            onClick={() => { medicalAudio.playClick(); onOpenBooking(); }}
-            onMouseEnter={() => medicalAudio.playHover()}
-            className="hidden sm:flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-gradient-to-r from-cyan-400 to-sky-500 text-black font-mono-hud text-[9px] sm:text-[10px] font-bold tracking-widest hover:shadow-[0_0_20px_rgba(0,200,255,0.5)] transition-all"
+            onClick={onOpenBooking}
+            className="hidden sm:inline-flex items-center gap-2 h-9 px-4 rounded-lg bg-[#0f766e] text-white text-xs font-medium hover:bg-[#115e59] active:scale-[0.99] transition-colors"
           >
-            <Calendar className="w-3 h-3" aria-hidden="true" />
-            BOOK CONSULT
+            <Calendar className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+            <span>Book consultation</span>
           </button>
         </div>
       </div>
@@ -125,25 +112,25 @@ export const FixedHeaderV2: React.FC<FixedHeaderV2Props> = ({ onOpenBooking, onN
       {mobileOpen && (
         <nav
           aria-label="Mobile navigation"
-          className="lg:hidden mt-2 mx-auto max-w-7xl pointer-events-auto glass-panel rounded-2xl border border-white/10 p-3 flex flex-col gap-1"
+          className="lg:hidden border-t border-[#1f1b16]/10 bg-[#fdfbf7] px-4 py-3 flex flex-col gap-1"
         >
           {navItems.map((item) => (
             <button
               key={item.id}
               type="button"
-              onClick={() => { medicalAudio.playClick(); setMobileOpen(false); onNavigate(item.id); }}
-              className="text-left px-4 py-2.5 font-mono-hud text-xs tracking-widest text-neutral-200 hover:text-white hover:bg-white/5 rounded-xl transition-all flex items-center justify-between"
+              onClick={() => { setMobileOpen(false); onNavigate(item.id); }}
+              className="text-left px-3 py-2.5 text-sm font-medium text-[#1f1b16] hover:bg-[#efe9df] rounded-lg transition-colors flex items-center justify-between"
             >
               {item.label}
-              <span className="text-cyan-400 text-[9px]" aria-hidden="true">→</span>
+              <span className="text-[#7b7266] text-xs" aria-hidden="true">→</span>
             </button>
           ))}
           <button
             type="button"
-            onClick={() => { medicalAudio.playClick(); setMobileOpen(false); onOpenBooking(); }}
-            className="mt-1 w-full py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-sky-500 text-black font-mono-hud text-xs font-bold tracking-widest"
+            onClick={() => { setMobileOpen(false); onOpenBooking(); }}
+            className="mt-2 w-full h-11 rounded-lg bg-[#0f766e] text-white text-sm font-medium hover:bg-[#115e59] transition-colors"
           >
-            BOOK APPOINTMENT
+            Book appointment
           </button>
         </nav>
       )}

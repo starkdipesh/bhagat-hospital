@@ -36,10 +36,10 @@ export const hospitalConfig = {
   model: 'Single-doctor hospital',
   city: 'Bhuj, Gujarat',
   tagline: 'Personalised Healthcare. Attentive Medical Guidance.',
-  heroHeadlineTop: 'CARE THAT',
-  heroHeadlineBottom: 'PUTS YOU FIRST.',
+  heroHeadlineTop: 'Direct physician care',
+  heroHeadlineBottom: 'in Bhuj.',
   heroSubheadline:
-    'Single-doctor general medical care in Bhuj, Gujarat, lead by Consultant Physician Dr. Ramesh Bhagat.',
+    'Single-doctor general medical care in Bhuj, Gujarat, led by Consultant Physician Dr. Ramesh Bhagat.',
   emergencyDisclaimer:
     'This website provides general hospital information and appointment request options only. For urgent medical emergencies, please contact local emergency services or call the hospital directly.',
 
