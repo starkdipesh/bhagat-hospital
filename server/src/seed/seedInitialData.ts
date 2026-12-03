@@ -1,8 +1,8 @@
 import bcrypt from 'bcryptjs';
-import { cmsStore } from '../db/store';
-import { env } from '../config/env';
-import { hospitalConfig } from '../../../src/config/hospitalConfig';
-import { legalPages } from '../../../src/pages/legalContent';
+import { cmsStore } from '../db/store.js';
+import { env } from '../config/env.js';
+import { hospitalConfig } from '../../../src/config/hospitalConfig.js';
+import { legalPages } from '../../../src/pages/legalContent.js';
 
 export const ensureSeeded = async () => {
   if ((await cmsStore.countUsers()) === 0) {

@@ -1,13 +1,13 @@
 import { Router, type NextFunction, type Request, type Response } from 'express';
-import * as authCtrl from '../controllers/auth.controller';
-import * as cmsCtrl from '../controllers/cms.controller';
-import * as mediaCtrl from '../controllers/media.controller';
-import * as appointmentCtrl from '../controllers/appointment.controller';
-import * as auditCtrl from '../controllers/audit.controller';
-import { requireAuth, requireRole } from '../middleware/auth.middleware';
-import { createRateLimiter } from '../middleware/rateLimit.middleware';
-import { env } from '../config/env';
-import { isMysqlDatabase } from '../db';
+import * as authCtrl from '../controllers/auth.controller.js';
+import * as cmsCtrl from '../controllers/cms.controller.js';
+import * as mediaCtrl from '../controllers/media.controller.js';
+import * as appointmentCtrl from '../controllers/appointment.controller.js';
+import * as auditCtrl from '../controllers/audit.controller.js';
+import { requireAuth, requireRole } from '../middleware/auth.middleware.js';
+import { createRateLimiter } from '../middleware/rateLimit.middleware.js';
+import { env } from '../config/env.js';
+import { isMysqlDatabase } from '../db/index.js';
 
 type AsyncHandler = (req: Request, res: Response, next: NextFunction) => Promise<void>;
 

@@ -2,9 +2,9 @@ import { neon } from '@neondatabase/serverless';
 import { drizzle as drizzleNeon, type NeonHttpDatabase } from 'drizzle-orm/neon-http';
 import mysql from 'mysql2/promise';
 import { drizzle as drizzleMysql, type MySql2Database } from 'drizzle-orm/mysql2';
-import { env } from '../config/env';
-import * as pgSchema from './schema';
-import * as mysqlSchema from './schema.mysql';
+import { env } from '../config/env.js';
+import * as pgSchema from './schema.js';
+import * as mysqlSchema from './schema.mysql.js';
 
 let cachedPg: NeonHttpDatabase<typeof pgSchema> | null = null;
 let cachedMysql: MySql2Database<typeof mysqlSchema> | null = null;

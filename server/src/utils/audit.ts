@@ -1,4 +1,4 @@
-import { cmsStore } from '../db/store';
+import { cmsStore } from '../db/store.js';
 
 export const recordAudit = async (
   userEmail: string,

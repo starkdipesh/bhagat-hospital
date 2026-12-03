@@ -1,9 +1,9 @@
 import type { Request, Response } from 'express';
 import { z } from 'zod';
-import { cmsStore } from '../db/store';
-import type { AuthenticatedRequest } from '../middleware/auth.middleware';
-import { HttpError } from '../middleware/error.middleware';
-import { recordAudit } from '../utils/audit';
+import { cmsStore } from '../db/store.js';
+import type { AuthenticatedRequest } from '../middleware/auth.middleware.js';
+import { HttpError } from '../middleware/error.middleware.js';
+import { recordAudit } from '../utils/audit.js';
 
 const createAppointmentSchema = z.object({
   patientName: z.string().trim().min(2).max(120),

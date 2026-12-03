@@ -1,5 +1,5 @@
 import { desc, eq } from 'drizzle-orm';
-import { getMysqlDb, getPgDb, isMysqlDatabase, mysqlSchema, pgSchema } from './index';
+import { getMysqlDb, getPgDb, isMysqlDatabase, mysqlSchema, pgSchema } from './index.js';
 
 export interface UserRow {
   id: number;

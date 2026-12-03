@@ -4,11 +4,11 @@ import {
   createSignedUploadParams,
   deleteCloudinaryAsset,
   isCloudinaryConfigured,
-} from '../config/cloudinary';
-import { cmsStore } from '../db/store';
-import type { AuthenticatedRequest } from '../middleware/auth.middleware';
-import { HttpError } from '../middleware/error.middleware';
-import { recordAudit } from '../utils/audit';
+} from '../config/cloudinary.js';
+import { cmsStore } from '../db/store.js';
+import type { AuthenticatedRequest } from '../middleware/auth.middleware.js';
+import { HttpError } from '../middleware/error.middleware.js';
+import { recordAudit } from '../utils/audit.js';
 
 const signSchema = z.object({
   folder: z.string().max(60).optional().default('bhagat-hospital'),

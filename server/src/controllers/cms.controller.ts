@@ -1,12 +1,12 @@
 import type { Request, Response } from 'express';
 import { z } from 'zod';
-import { cmsStore } from '../db/store';
-import { env } from '../config/env';
-import type { AuthenticatedRequest } from '../middleware/auth.middleware';
-import { ensureSeeded } from '../seed/seedInitialData';
-import { recordAudit } from '../utils/audit';
-import { hospitalConfig } from '../../../src/config/hospitalConfig';
-import { legalPages } from '../../../src/pages/legalContent';
+import { cmsStore } from '../db/store.js';
+import { env } from '../config/env.js';
+import type { AuthenticatedRequest } from '../middleware/auth.middleware.js';
+import { ensureSeeded } from '../seed/seedInitialData.js';
+import { recordAudit } from '../utils/audit.js';
+import { hospitalConfig } from '../../../src/config/hospitalConfig.js';
+import { legalPages } from '../../../src/pages/legalContent.js';
 
 const updateCmsSchema = z.object({
   config: z.record(z.string(), z.unknown()).optional(),

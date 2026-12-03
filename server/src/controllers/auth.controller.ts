@@ -1,15 +1,15 @@
 import type { Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
-import { cmsStore } from '../db/store';
+import { cmsStore } from '../db/store.js';
 import {
   signAuthToken,
   type AuthenticatedRequest,
   type UserRole,
-} from '../middleware/auth.middleware';
-import { HttpError } from '../middleware/error.middleware';
-import { ensureSeeded } from '../seed/seedInitialData';
-import { recordAudit } from '../utils/audit';
+} from '../middleware/auth.middleware.js';
+import { HttpError } from '../middleware/error.middleware.js';
+import { ensureSeeded } from '../seed/seedInitialData.js';
+import { recordAudit } from '../utils/audit.js';
 
 const loginSchema = z.object({
   email: z.string().email(),
