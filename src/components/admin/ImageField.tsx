@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
-import { ImageIcon, LoaderCircle, Trash2, Upload, FolderOpen } from 'lucide-react';
+import { ImageIcon, Trash2, Upload, FolderOpen } from 'lucide-react';
 import { cmsApi, type MediaAsset } from '../../api/cmsClient';
+import { Button, Card, Input } from '../ui';
 
 interface ImageFieldProps {
   label: string;
@@ -47,7 +48,7 @@ export const ImageField: React.FC<ImageFieldProps> = ({
   };
 
   return (
-    <div className="rounded-xl border border-[#1f1b16]/12 bg-[#f7f4ee] p-4 space-y-3">
+    <Card variant="muted" padding="sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-medium text-[#1f1b16]">{label}</span>
         <div className="flex items-center gap-2 flex-wrap">
@@ -58,37 +59,31 @@ export const ImageField: React.FC<ImageFieldProps> = ({
             className="hidden"
             onChange={handleFileChange}
           />
-          <button
-            type="button"
-            disabled={uploading}
+          <Button
+            variant="primary"
+            loading={uploading}
+            icon={<Upload className="w-4 h-4" />}
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-[#0f766e] text-white text-xs font-medium hover:bg-[#115e59] disabled:opacity-60 transition-colors"
           >
-            {uploading ? (
-              <LoaderCircle className="w-4 h-4 animate-spin" />
-            ) : (
-              <Upload className="w-4 h-4" />
-            )}
-            <span>{uploading ? 'Uploading...' : 'Upload'}</span>
-          </button>
-          <button
-            type="button"
+            {uploading ? 'Uploading...' : 'Upload'}
+          </Button>
+          <Button
+            variant="secondary"
+            icon={<FolderOpen className="w-4 h-4 text-[#5e554a]" />}
             onClick={() => setShowPicker((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[#1f1b16]/12 bg-[#fdfbf7] text-[#1f1b16] text-xs font-medium hover:bg-[#efe9df] transition-colors"
           >
-            <FolderOpen className="w-4 h-4 text-[#5e554a]" />
             <span className="tabular-nums">Library ({mediaAssets.length})</span>
-          </button>
+          </Button>
           {value && (
-            <button
-              type="button"
+            <Button
+              variant="danger"
+              size="icon"
+              className="w-9 h-9"
               onClick={() => onChange('')}
               title="Clear image"
               aria-label="Clear image"
-              className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 transition-colors"
-            >
-              <Trash2 className="w-4 h-4" />
-            </button>
+              icon={<Trash2 className="w-4 h-4" />}
+            />
           )}
         </div>
       </div>
@@ -109,20 +104,20 @@ export const ImageField: React.FC<ImageFieldProps> = ({
           )}
         </div>
         <div className="sm:col-span-8 space-y-2">
-          <input
+          <Input
             type="text"
             value={value}
             onChange={(e) => onChange(e.target.value)}
             placeholder="Image URL or /images/path"
-            className="w-full h-10 px-3 rounded-lg border border-[#1f1b16]/12 bg-[#fdfbf7] text-xs text-[#1f1b16] focus:outline-none focus:border-[#0f766e] focus-visible:ring-2 focus-visible:ring-[#0f766e]/20 transition-colors"
+            className="text-xs"
           />
           {onAltChange && (
-            <input
+            <Input
               type="text"
               value={alt}
               onChange={(e) => onAltChange(e.target.value)}
               placeholder="Alt text for accessibility and SEO"
-              className="w-full h-10 px-3 rounded-lg border border-[#1f1b16]/12 bg-[#fdfbf7] text-xs text-[#1f1b16] focus:outline-none focus:border-[#0f766e] focus-visible:ring-2 focus-visible:ring-[#0f766e]/20 transition-colors"
+              className="text-xs"
             />
           )}
         </div>
@@ -160,6 +155,6 @@ export const ImageField: React.FC<ImageFieldProps> = ({
           )}
         </div>
       )}
-    </div>
+    </Card>
   );
 };

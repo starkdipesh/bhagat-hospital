@@ -6,6 +6,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ChevronLeft, ChevronRight, Star, Quote } from 'lucide-react';
 import { useHospitalContent } from '../../context/CmsContext';
+import { Button, SectionHeader, SectionShell } from '../ui';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -97,9 +98,10 @@ export const TestimonialsSection: React.FC = () => {
   }
 
   return (
-    <section
+    <SectionShell
       ref={sectionRef}
       id="testimonials"
+      tone="surface"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onFocusCapture={() => setIsPaused(true)}
@@ -108,42 +110,36 @@ export const TestimonialsSection: React.FC = () => {
           setIsPaused(false);
         }
       }}
-      className="relative overflow-x-clip py-12 md:py-16 bg-[#fdfbf7] border-b border-[#1f1b16]/8"
     >
-      <div className="max-w-6xl mx-auto px-6 sm:px-8 lg:px-12">
-        <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
-          <div className="max-w-2xl">
-            <div className="flex items-center gap-2.5 text-xs font-medium text-[#0f766e] mb-3">
-              <span className="w-5 h-px bg-[#0f766e]" aria-hidden="true" />
-              <span>{sectionHeaders.testimonialsEyebrow}</span>
-            </div>
-            <h2 className="font-display font-normal text-4xl sm:text-5xl text-[#1f1b16] leading-[1.06] tracking-tight">
-              {sectionHeaders.testimonialsHeading}{' '}
-              <span className="text-[#0f766e]">{sectionHeaders.testimonialsHeadingAccent}</span>
-            </h2>
-          </div>
+      <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+        <SectionHeader
+          eyebrow={sectionHeaders.testimonialsEyebrow}
+          heading={sectionHeaders.testimonialsHeading}
+          accent={sectionHeaders.testimonialsHeadingAccent}
+          className="mb-0"
+        />
 
-          {isScrollable && (
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handlePrev}
-                aria-label="Previous testimonial"
-                className="w-9 h-9 rounded-lg border border-[#1f1b16]/12 bg-[#f7f4ee] text-[#1f1b16] flex items-center justify-center hover:bg-[#efe9df] transition-colors"
-              >
-                <ChevronLeft className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={handleNext}
-                aria-label="Next testimonial"
-                className="w-9 h-9 rounded-lg border border-[#1f1b16]/12 bg-[#f7f4ee] text-[#1f1b16] flex items-center justify-center hover:bg-[#efe9df] transition-colors"
-              >
-                <ChevronRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-              </button>
-            </div>
-          )}
-        </div>
+        {isScrollable && (
+          <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="w-9 h-9"
+              onClick={handlePrev}
+              aria-label="Previous testimonial"
+              icon={<ChevronLeft className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />}
+            />
+            <Button
+              variant="ghost"
+              size="icon"
+              className="w-9 h-9"
+              onClick={handleNext}
+              aria-label="Next testimonial"
+              icon={<ChevronRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />}
+            />
+          </div>
+        )}
+      </div>
 
         <div
           ref={trackRef}
@@ -184,7 +180,6 @@ export const TestimonialsSection: React.FC = () => {
             </article>
           ))}
         </div>
-      </div>
-    </section>
+    </SectionShell>
   );
 };

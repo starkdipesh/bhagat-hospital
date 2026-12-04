@@ -5,6 +5,7 @@ import React from 'react';
 import { Calendar, Clock, ExternalLink, MapPin, Phone } from 'lucide-react';
 import { useHospitalContent } from '../../context/CmsContext';
 import { toGoogleMapsEmbedUrl } from '../../utils/mapsEmbed';
+import { Button, Card, SectionHeader, SectionShell } from '../ui';
 
 export const LocationSection: React.FC<{ onOpenBooking: () => void }> = ({ onOpenBooking }) => {
   const { config: hospitalConfig } = useHospitalContent();
@@ -20,25 +21,16 @@ export const LocationSection: React.FC<{ onOpenBooking: () => void }> = ({ onOpe
     : contact.timings;
 
   return (
-    <section
-      id="location"
-      className="relative overflow-x-clip py-12 md:py-16 bg-[#f7f4ee] border-b border-[#1f1b16]/8"
-    >
-      <div className="max-w-6xl mx-auto px-6 sm:px-8 lg:px-12">
-        <div className="max-w-2xl mb-8">
-          <div className="flex items-center gap-2.5 text-xs font-medium text-[#0f766e] mb-3">
-            <span className="w-5 h-px bg-[#0f766e]" aria-hidden="true" />
-            <span>{sectionHeaders.locationEyebrow}</span>
-          </div>
-          <h2 className="font-display font-normal text-4xl sm:text-5xl text-[#1f1b16] leading-[1.06] tracking-tight">
-            {sectionHeaders.locationHeading}{' '}
-            <span className="text-[#0f766e]">{sectionHeaders.locationHeadingAccent}</span>
-          </h2>
-        </div>
+    <SectionShell id="location" tone="canvas">
+      <SectionHeader
+        eyebrow={sectionHeaders.locationEyebrow}
+        heading={sectionHeaders.locationHeading}
+        accent={sectionHeaders.locationHeadingAccent}
+      />
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          {/* Clinic details card */}
-          <div className="lg:col-span-5 rounded-xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 sm:p-7 flex flex-col justify-between gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        {/* Clinic details card */}
+        <Card padding="lg" className="lg:col-span-5 flex flex-col justify-between gap-6 space-y-0">
             <div className="space-y-5">
               <div className="flex items-start gap-3">
                 <span className="w-9 h-9 rounded-lg bg-[#0f766e]/10 border border-[#0f766e]/20 text-[#0f766e] flex items-center justify-center shrink-0 mt-0.5">
@@ -96,16 +88,17 @@ export const LocationSection: React.FC<{ onOpenBooking: () => void }> = ({ onOpe
                   <ExternalLink className="w-3.5 h-3.5 text-[#5e554a]" aria-hidden="true" />
                 </a>
               )}
-              <button
-                type="button"
+              <Button
+                variant="primary"
+                size="lg"
                 onClick={onOpenBooking}
-                className="flex-1 min-w-[150px] h-10 px-4 rounded-lg bg-[#0f766e] text-white text-xs font-medium hover:bg-[#115e59] transition-colors inline-flex items-center justify-center gap-1.5"
+                icon={<Calendar className="w-3.5 h-3.5" aria-hidden="true" />}
+                className="flex-1 min-w-[150px]"
               >
-                <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Book Appointment</span>
-              </button>
+                Book Appointment
+              </Button>
             </div>
-          </div>
+          </Card>
 
           {/* Interactive Google Map */}
           <div className="lg:col-span-7 rounded-xl border border-[#1f1b16]/10 bg-[#efe9df] overflow-hidden min-h-[280px] sm:min-h-[340px]">
@@ -119,7 +112,6 @@ export const LocationSection: React.FC<{ onOpenBooking: () => void }> = ({ onOpe
             />
           </div>
         </div>
-      </div>
-    </section>
+    </SectionShell>
   );
 };

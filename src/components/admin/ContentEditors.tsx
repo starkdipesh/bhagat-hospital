@@ -9,6 +9,7 @@ import {
 import type { LegalPageContent } from '../../pages/legalContent';
 import type { MediaAsset } from '../../api/cmsClient';
 import { extractIframeSrc } from '../../utils/mapsEmbed';
+import { INPUT_CLASS, LABEL_CLASS, TEXTAREA_CLASS } from '../ui';
 import { ImageField } from './ImageField';
 
 export type ContentTabId =
@@ -32,11 +33,9 @@ interface ContentEditorsProps {
   onMediaAdded: (asset: MediaAsset) => void;
 }
 
-const inputCls =
-  'w-full h-10 px-3 rounded-lg border border-[#1f1b16]/12 bg-[#fdfbf7] text-sm text-[#1f1b16] focus:outline-none focus:border-[#0f766e] focus-visible:ring-2 focus-visible:ring-[#0f766e]/20 transition-colors';
-const textareaCls =
-  'w-full p-3 rounded-lg border border-[#1f1b16]/12 bg-[#fdfbf7] text-sm text-[#1f1b16] focus:outline-none focus:border-[#0f766e] focus-visible:ring-2 focus-visible:ring-[#0f766e]/20 transition-colors';
-const labelCls = 'block text-xs font-medium text-[#5e554a] mb-1.5';
+const inputCls = INPUT_CLASS;
+const textareaCls = TEXTAREA_CLASS;
+const labelCls = LABEL_CLASS;
 const cardCls = 'rounded-xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-5 sm:p-6 space-y-4';
 
 function moveItem<T>(arr: T[], index: number, dir: -1 | 1): T[] {

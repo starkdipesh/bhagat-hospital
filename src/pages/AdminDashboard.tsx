@@ -36,6 +36,7 @@ import {
   SystemPanel,
 } from '../components/admin/OperationsPanels';
 import { clearPreviewBundle, useHospitalContent, writePreviewBundle } from '../context/CmsContext';
+import { Badge, Button, Card, Field, Input } from '../components/ui';
 
 type AdminTab = ContentTabId | 'media' | 'appointments' | 'system';
 type NavGroup = 'Content' | 'Operations' | 'System';
@@ -205,7 +206,7 @@ export const AdminDashboard: React.FC = () => {
   if (!user) {
     return (
       <div className="min-h-screen bg-[#f7f4ee] flex items-center justify-center p-6">
-        <div className="w-full max-w-md rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-8 shadow-sm space-y-6">
+        <Card padding="lg" className="w-full max-w-md shadow-sm space-y-6">
           <div>
             <p className="text-xs font-medium text-[#0f766e]">Bhagat Hospital CMS</p>
             <h1 className="mt-1 font-display text-3xl text-[#1f1b16]">Admin Sign In</h1>
@@ -215,41 +216,35 @@ export const AdminDashboard: React.FC = () => {
           </div>
 
           <form onSubmit={handleLogin} className="space-y-4">
-            <div>
-              <label className="block text-xs font-medium text-[#5e554a] mb-1.5">Email</label>
-              <input
+            <Field label="Email">
+              <Input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="admin@bhagathospital.in"
-                className="w-full h-10 px-3 rounded-lg border border-[#1f1b16]/12 bg-[#f7f4ee] text-sm text-[#1f1b16] focus:outline-none focus:border-[#0f766e] focus-visible:ring-2 focus-visible:ring-[#0f766e]/20 transition-colors"
+                className="bg-[#f7f4ee]"
               />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-[#5e554a] mb-1.5">Password</label>
-              <input
+            </Field>
+            <Field label="Password">
+              <Input
                 type="password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full h-10 px-3 rounded-lg border border-[#1f1b16]/12 bg-[#f7f4ee] text-sm text-[#1f1b16] focus:outline-none focus:border-[#0f766e] focus-visible:ring-2 focus-visible:ring-[#0f766e]/20 transition-colors"
+                className="bg-[#f7f4ee]"
               />
-            </div>
+            </Field>
             {loginError && <p className="text-xs text-red-700">{loginError}</p>}
-            <button
-              type="submit"
-              disabled={loggingIn}
-              className="w-full h-10 rounded-lg bg-[#0f766e] text-white text-sm font-medium hover:bg-[#115e59] disabled:opacity-60 transition-colors"
-            >
+            <Button type="submit" variant="primary" size="lg" loading={loggingIn} className="w-full text-sm">
               {loggingIn ? 'Signing in...' : 'Sign In'}
-            </button>
+            </Button>
           </form>
 
           <a href="/" className="block text-center text-xs text-[#7b7266] hover:text-[#0f766e]">
             &larr; Return to Bhagat Hospital website
           </a>
-        </div>
+        </Card>
       </div>
     );
   }
@@ -393,11 +388,11 @@ export const AdminDashboard: React.FC = () => {
                 {activeTabMeta?.label}
               </h1>
               {dirty && (
-                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium shrink-0">
+                <Badge tone="amber">
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-600" />
                   <span className="hidden sm:inline">Unsaved changes</span>
                   <span className="sm:hidden">Unsaved</span>
-                </span>
+                </Badge>
               )}
             </div>
 
@@ -425,24 +420,22 @@ export const AdminDashboard: React.FC = () => {
               </a>
               {isContentTab && (
                 <>
-                  <button
-                    type="button"
+                  <Button
+                    variant="secondary"
                     disabled={saving}
+                    icon={<Save className="w-4 h-4 text-[#5e554a]" />}
                     onClick={() => handleSave(false)}
-                    className="inline-flex items-center gap-1.5 h-9 px-3 sm:px-3.5 rounded-lg border border-[#1f1b16]/12 bg-[#fdfbf7] text-xs font-medium text-[#1f1b16] hover:bg-[#f7f4ee] disabled:opacity-60 transition-colors"
                   >
-                    <Save className="w-4 h-4 text-[#5e554a]" />
-                    <span>Save Draft</span>
-                  </button>
-                  <button
-                    type="button"
-                    disabled={saving}
+                    Save Draft
+                  </Button>
+                  <Button
+                    variant="primary"
+                    loading={saving}
+                    icon={<Send className="w-4 h-4" />}
                     onClick={() => handleSave(true)}
-                    className="inline-flex items-center gap-1.5 h-9 px-3.5 sm:px-4 rounded-lg bg-[#0f766e] text-white text-xs font-medium hover:bg-[#115e59] disabled:opacity-60 transition-colors"
                   >
-                    <Send className="w-4 h-4" />
-                    <span>{saving ? 'Saving...' : 'Publish Live'}</span>
-                  </button>
+                    {saving ? 'Saving...' : 'Publish Live'}
+                  </Button>
                 </>
               )}
             </div>

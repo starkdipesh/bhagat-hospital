@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   AlertCircle,
   Calendar,
@@ -6,10 +6,9 @@ import {
   LoaderCircle,
   MessageCircle,
   Phone,
-  X,
 } from 'lucide-react';
 import { useHospitalContent } from '../../context/CmsContext';
-import { lockBackgroundScroll } from '../../animation/scrollFoundation';
+import { Modal } from '../ui/Modal';
 
 interface AppointmentModalProps {
   isOpen: boolean;
@@ -54,9 +53,6 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({ isOpen, onCl
   const [submissionState, setSubmissionState] = useState<SubmissionState>('idle');
   const [validationMessage, setValidationMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
-  const modalRef = useRef<HTMLElement | null>(null);
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -64,49 +60,6 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({ isOpen, onCl
     setValidationMessage('');
     setErrorMessage('');
   }, [isOpen]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const previousFocus =
-      document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const unlockScroll = lockBackgroundScroll();
-    const getFocusable = () =>
-      Array.from(
-        modalRef.current?.querySelectorAll<HTMLElement>(
-          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled])'
-        ) ?? []
-      );
-    getFocusable()[0]?.focus();
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onCloseRef.current();
-        return;
-      }
-      if (event.key !== 'Tab') return;
-
-      const focusable = getFocusable();
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (!first || !last) return;
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-      unlockScroll();
-      previousFocus?.focus();
-    };
-  }, [isOpen]);
-
-  if (!isOpen) return null;
 
   const { appointmentApiUrl, whatsappNumber, phoneDisplay, phoneHref } = hospitalConfig.contact;
   const cleanWhatsapp = whatsappNumber.replace(/\D/g, '');
@@ -191,43 +144,23 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({ isOpen, onCl
     setSubmissionState('error');
   };
 
+  const description = `Consultation with ${hospitalConfig.doctor.name} (${hospitalConfig.doctor.designation}). ${
+    appointmentApiUrl
+      ? 'Submit your request below.'
+      : 'Submitting opens WhatsApp with your prefilled request.'
+  }`;
+
   return (
-    <div
-      data-lenis-prevent
-      className="appointment-modal-backdrop overscroll-contain"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      subtitle={`${hospitalConfig.name} · ${hospitalConfig.city}`}
+      title="Request an appointment"
+      description={description}
+      maxWidthClass="max-w-xl"
+      initialFocus="first-focusable"
+      closeLabel="Close appointment request"
     >
-      <section
-        ref={modalRef}
-        data-lenis-prevent
-        className="appointment-modal glass-panel-glow overscroll-contain"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="appointment-title"
-      >
-        <div data-lenis-prevent className="appointment-modal-scroll">
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close appointment request"
-          className="appointment-close"
-        >
-          <X aria-hidden="true" />
-        </button>
-
-        <div className="appointment-heading">
-          <p>{hospitalConfig.name} &middot; {hospitalConfig.city}</p>
-          <h2 id="appointment-title">Request an appointment</h2>
-          <p>
-            Consultation with {hospitalConfig.doctor.name} ({hospitalConfig.doctor.designation}).
-            {appointmentApiUrl
-              ? ' Submit your request below.'
-              : ' Submitting opens WhatsApp with your prefilled request.'}
-          </p>
-        </div>
-
         {submissionState === 'backend-success' ? (
           <div className="appointment-state" role="status">
             <CheckCircle className="appointment-state-icon" aria-hidden="true" />
@@ -318,6 +251,13 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({ isOpen, onCl
                   required
                   min={today()}
                   value={form.date}
+                  onClick={(event) => {
+                    try {
+                      event.currentTarget.showPicker?.();
+                    } catch {
+                      // Ignore browsers that restrict programmatic showPicker
+                    }
+                  }}
                   onChange={(event) => setForm({ ...form, date: event.target.value })}
                 />
                 <Calendar aria-hidden="true" />
@@ -360,8 +300,6 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({ isOpen, onCl
             </button>
           </form>
         )}
-        </div>
-      </section>
-    </div>
+    </Modal>
   );
 };

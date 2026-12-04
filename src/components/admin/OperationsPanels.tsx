@@ -4,7 +4,6 @@ import {
   Check,
   Copy,
   Download,
-  LoaderCircle,
   MessageCircle,
   Plus,
   Search,
@@ -18,10 +17,7 @@ import {
   type AuthUser,
   type MediaAsset,
 } from '../../api/cmsClient';
-
-const cardCls = 'rounded-xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-5 sm:p-6 space-y-4';
-const inputCls =
-  'w-full h-10 px-3 rounded-lg border border-[#1f1b16]/12 bg-[#fdfbf7] text-sm text-[#1f1b16] focus:outline-none focus:border-[#0f766e] focus-visible:ring-2 focus-visible:ring-[#0f766e]/20 transition-colors';
+import { Badge, Button, Card, ConfirmModal, Input, Select } from '../ui';
 
 export const MediaLibraryPanel: React.FC<{
   assets: MediaAsset[];
@@ -31,6 +27,23 @@ export const MediaLibraryPanel: React.FC<{
   const [uploading, setUploading] = useState(false);
   const [copiedId, setCopiedId] = useState<number | null>(null);
   const [error, setError] = useState('');
+  const [pendingDelete, setPendingDelete] = useState<MediaAsset | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const handleConfirmDelete = async () => {
+    if (!pendingDelete) return;
+    setDeleting(true);
+    try {
+      await cmsApi.deleteMedia(pendingDelete.id);
+      await onRefresh();
+      toast.success('Image deleted');
+      setPendingDelete(null);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to delete image');
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -52,7 +65,7 @@ export const MediaLibraryPanel: React.FC<{
   };
 
   return (
-    <div className={cardCls}>
+    <Card>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="font-display text-xl text-[#1f1b16]">Media Library</h3>
@@ -62,15 +75,15 @@ export const MediaLibraryPanel: React.FC<{
         </div>
         <div>
           <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleUpload} />
-          <button
-            type="button"
-            disabled={uploading}
+          <Button
+            variant="primary"
+            size="lg"
+            loading={uploading}
+            icon={<Upload className="w-4 h-4" />}
             onClick={() => fileRef.current?.click()}
-            className="inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-[#0f766e] text-white text-xs font-medium hover:bg-[#115e59] disabled:opacity-60 transition-colors"
           >
-            {uploading ? <LoaderCircle className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
-            <span>{uploading ? 'Uploading...' : 'Upload Image'}</span>
-          </button>
+            {uploading ? 'Uploading...' : 'Upload Image'}
+          </Button>
         </div>
       </div>
 
@@ -81,13 +94,13 @@ export const MediaLibraryPanel: React.FC<{
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {assets.map((asset) => (
-            <div key={asset.id} className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] overflow-hidden flex flex-col">
+            <Card key={asset.id} variant="muted" padding="none" className="overflow-hidden flex flex-col">
               <div className="aspect-[16/10] bg-[#efe9df]">
                 <img src={asset.url} alt={asset.alt} className="w-full h-full object-cover" />
               </div>
               <div className="p-3 space-y-2 flex-1 flex flex-col justify-between">
-                <input
-                  className="w-full h-9 px-2.5 rounded-lg border border-[#1f1b16]/12 bg-[#fdfbf7] text-xs text-[#1f1b16] focus:outline-none focus:border-[#0f766e] focus-visible:ring-2 focus-visible:ring-[#0f766e]/20 transition-colors"
+                <Input
+                  className="h-9 px-2.5 text-xs"
                   defaultValue={asset.alt}
                   placeholder="Alt text"
                   onBlur={(e) => {
@@ -109,47 +122,51 @@ export const MediaLibraryPanel: React.FC<{
                     {asset.width && asset.height ? `${asset.width}×${asset.height}` : asset.format ?? 'image'}
                   </span>
                   <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      icon={
+                        copiedId === asset.id ? (
+                          <Check className="w-3.5 h-3.5 text-[#0f766e]" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )
+                      }
                       onClick={() => {
                         void navigator.clipboard.writeText(asset.url);
                         setCopiedId(asset.id);
                         toast.success('Image URL copied');
                         setTimeout(() => setCopiedId(null), 1500);
                       }}
-                      className="inline-flex items-center gap-1 px-2.5 h-8 rounded-lg border border-[#1f1b16]/12 bg-[#fdfbf7] text-[#1f1b16] hover:bg-[#efe9df] transition-colors"
                     >
-                      {copiedId === asset.id ? <Check className="w-3.5 h-3.5 text-[#0f766e]" /> : <Copy className="w-3.5 h-3.5" />}
-                      <span>{copiedId === asset.id ? 'Copied' : 'URL'}</span>
-                    </button>
-                    <button
-                      type="button"
+                      {copiedId === asset.id ? 'Copied' : 'URL'}
+                    </Button>
+                    <Button
+                      variant="danger"
+                      size="icon"
                       aria-label="Delete image"
-                      onClick={() => {
-                        if (window.confirm('Delete this image from the Media Library?')) {
-                          void cmsApi
-                            .deleteMedia(asset.id)
-                            .then(async () => {
-                              await onRefresh();
-                              toast.success('Image deleted');
-                            })
-                            .catch((err) => {
-                              toast.error(err instanceof Error ? err.message : 'Failed to delete image');
-                            });
-                        }
-                      }}
-                      className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 transition-colors"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                      icon={<Trash2 className="w-3.5 h-3.5" />}
+                      onClick={() => setPendingDelete(asset)}
+                    />
                   </div>
                 </div>
               </div>
-            </div>
+            </Card>
           ))}
         </div>
       )}
-    </div>
+
+      <ConfirmModal
+        isOpen={Boolean(pendingDelete)}
+        onClose={() => setPendingDelete(null)}
+        onConfirm={handleConfirmDelete}
+        title="Delete image?"
+        description="This will permanently remove the image from the Media Library and Cloudinary."
+        confirmLabel="Delete image"
+        tone="danger"
+        busy={deleting}
+      />
+    </Card>
   );
 };
 
@@ -200,7 +217,7 @@ export const AppointmentsPanel: React.FC<{
         </div>
       </div>
 
-      <div className={cardCls}>
+      <Card>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="font-display text-xl text-[#1f1b16]">Appointment Requests</h3>
@@ -328,7 +345,7 @@ export const AppointmentsPanel: React.FC<{
             })}
           </div>
         )}
-      </div>
+      </Card>
     </div>
   );
 };
@@ -381,7 +398,7 @@ export const SystemPanel: React.FC<{
 
   return (
     <div className="space-y-6">
-      <div className={cardCls}>
+      <Card>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="font-display text-xl text-[#1f1b16]">Backup &amp; Export</h3>
@@ -390,62 +407,54 @@ export const SystemPanel: React.FC<{
             </p>
           </div>
           {user.role === 'admin' && (
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="lg"
+              icon={<Download className="w-4 h-4 text-[#0f766e]" />}
               onClick={handleExport}
-              className="inline-flex items-center gap-2 h-10 px-4 rounded-lg border border-[#1f1b16]/15 bg-[#f7f4ee] text-xs font-medium text-[#1f1b16] hover:bg-[#efe9df]"
             >
-              <Download className="w-4 h-4 text-[#0f766e]" />
-              <span>Export JSON Backup</span>
-            </button>
+              Export JSON Backup
+            </Button>
           )}
         </div>
-      </div>
+      </Card>
 
       {user.role === 'admin' && (
-        <div className={cardCls}>
+        <Card>
           <h3 className="font-display text-xl text-[#1f1b16]">Team &amp; Roles</h3>
           <form onSubmit={handleCreateUser} className="grid grid-cols-1 sm:grid-cols-5 gap-3">
-            <input
+            <Input
               required
-              className={inputCls}
               placeholder="Full name"
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
             />
-            <input
+            <Input
               required
               type="email"
-              className={inputCls}
               placeholder="Email"
               value={newEmail}
               onChange={(e) => setNewEmail(e.target.value)}
             />
-            <input
+            <Input
               required
               type="password"
               minLength={6}
-              className={inputCls}
               placeholder="Password (min 6)"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
             />
-            <select
-              className={inputCls}
+            <Select
               value={newRole}
               onChange={(e) => setNewRole(e.target.value as typeof newRole)}
             >
               <option value="editor">Editor</option>
               <option value="staff">Staff (Appointments)</option>
               <option value="admin">Admin</option>
-            </select>
-            <button
-              type="submit"
-              className="inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-lg bg-[#0f766e] text-white text-xs font-medium hover:bg-[#115e59] transition-colors"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Add User</span>
-            </button>
+            </Select>
+            <Button type="submit" variant="primary" size="lg" icon={<Plus className="w-4 h-4" />}>
+              Add User
+            </Button>
           </form>
           <div className="space-y-2">
             {users.map((u) => (
@@ -457,17 +466,17 @@ export const SystemPanel: React.FC<{
                   <span className="font-medium text-[#1f1b16]">{u.name}</span>{' '}
                   <span className="text-[#7b7266]">({u.email})</span>
                 </div>
-                <span className="px-2 py-0.5 rounded bg-[#0f766e]/10 text-[#0f766e] font-mono text-[11px] shrink-0">
+                <Badge tone="teal" className="font-mono">
                   {u.role}
-                </span>
+                </Badge>
               </div>
             ))}
           </div>
-        </div>
+        </Card>
       )}
 
       {user.role === 'admin' && (
-        <div className={cardCls}>
+        <Card>
           <h3 className="font-display text-xl text-[#1f1b16]">Recent Activity Log</h3>
           {logs.length === 0 ? (
             <p className="text-sm text-[#7b7266]">No activity logged yet.</p>
@@ -490,7 +499,7 @@ export const SystemPanel: React.FC<{
               ))}
             </div>
           )}
-        </div>
+        </Card>
       )}
     </div>
   );
